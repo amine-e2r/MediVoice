@@ -1,0 +1,50 @@
+# --- Environnement Python ---
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# --- Données / modèles (trop lourds pour GitHub) ---
+data/
+datasets/
+*.csv
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.ckpt
+*.onnx
+checkpoints/
+runs/
+logs/
+wandb/
+mlruns/
+lightning_logs/
+
+# --- LaTeX (fichiers auxiliaires) ---
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.bbl
+*.blg
+*.nav
+*.snm
+
+# --- Secrets ---
+.env
+*.key
+
+# --- OS / éditeurs ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

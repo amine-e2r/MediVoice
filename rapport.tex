@@ -1,0 +1,54 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------
+% Packages
+% ---------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes,calc}
+\usepackage[hidelinks]{hyperref}
+
+% Note à retirer avant le rendu
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{TODO :} #1}}
+
+% ---------------------------------------------------------------
+% Page de titre
+% ---------------------------------------------------------------
+\title{
+  \textbf{Mini-projet Deep Learning - IA générative}\\[0.5em]
+  \large{Medivoice}
+}
+\author{Amine Erriadi}
+
+\date{4 décembre 2026}
+
+\begin{document}
+
+\maketitle
+
+% ===============================================================
+\section{Introduction}
+% ===============================================================
+Dans les services d'urgence, la communication entre soignants et patients qui ne parlent pas la langue locale est un problème récurrent et critique. Les interprètes professionnels sont rarement disponibles immédiatement. Les outils de traduction grand public, eux, maîtrisent mal le vocabulaire médical et ne produisent aucune information directement exploitable dans le parcours de soins. Le triage, première étape de la prise en charge et la plus sensible au temps, peut alors être retardé ou faussé par des informations manquantes ou mal comprises : symptômes, intensité de la douleur, allergies ou traitements en cours.
+
+Ce besoin est particulièrement fort lors des grands événements internationaux (Jeux olympiques, coupes du monde, festivals, sommets), où les structures médicales reçoivent en peu de temps un afflux de visiteurs de nationalités très diverses. Il l'est aussi dans les pays multilingues et les zones à forte population migrante, où un même service peut accueillir des patients parlant des dizaines de langues différentes.
+
+Nous proposons un assistant génératif multimodal destiné à l'infirmier d'accueil et d'orientation. Le patient décrit oralement sa plainte dans sa propre langue et sa pièce d'identité est photographiée. Le système génère ensuite automatiquement une fiche de triage structurée en français. Celle-ci regroupe l'identité, l'âge, le motif de consultation, les symptômes, l'intensité de la douleur, les allergies, les traitements en cours et un niveau d'urgence suggéré selon l'échelle FRENCH, l'échelle de triage de référence des urgences françaises, ainsi qu'un court résumé pour le soignant.
+
+Pour cela, la chaîne de traitement procède en trois étapes. Elle identifie d'abord la langue parlée par le patient, transcrit son discours et le traduit si nécessaire. Elle extrait en parallèle les informations d'identité de la pièce photographiée, en privilégiant une lecture rapide et peu coûteuse des zones standardisées du document et en ne recourant à une analyse visuelle plus approfondie qu'en dernier recours. Enfin, elle fusionne l'ensemble de ces informations pour générer une fiche de triage fiable et directement exploitable par le soignant.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{pipeline.png}
+  \caption{Schéma du pipeline}
+  \label{fig:pipeline}
+\end{figure}
+
+\end{document}
