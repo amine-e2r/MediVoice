@@ -51,4 +51,17 @@ Pour cela, la chaîne de traitement procède en trois étapes. Elle identifie d'
   \label{fig:pipeline}
 \end{figure}
 
+% ===============================================================
+\section{Données}
+% ===============================================================
+
+\subsection{Pièces d'identité}
+
+Utiliser de vraies pièces d'identité pour développer et évaluer le module d'extraction poserait d'évidents problèmes de confidentialité et de conformité au RGPD. Nous nous appuyons donc sur MIDV-2020 (\textit{Mobile Identity Document Video dataset}), un jeu de données public conçu pour la recherche sur la reconnaissance de documents d'identité. Il contient 1\,000 documents d'identité fictifs mais réalistes, répartis en 10 types : cartes d'identité, passeports et permis de conduire de plusieurs pays européens. Chaque document porte un visage généré artificiellement et des données personnelles inventées (nom, prénom, date de naissance, numéro de document, etc.). Certains, comme les passeports, comportent une zone de lecture automatique (MRZ).
+
+Chaque document est disponible sous plusieurs formes : le modèle original, une version numérisée, une photographie et une courte vidéo prise au smartphone. Ces deux dernières se rapprochent des conditions réelles d'utilisation de notre outil : prise de vue à main levée, éclairage variable, reflets, perspective et arrière-plans divers. Le jeu de données fournit aussi des annotations détaillées (contour du document, position et valeur de chaque champ textuel), qui servent de vérité terrain pour mesurer la qualité de l'extraction d'identité.
+
+\subsection{Discours du patient}
+
+
 \end{document}
