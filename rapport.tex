@@ -40,13 +40,13 @@ Dans les services d'urgence, la communication entre soignants et patients qui ne
 
 Ce besoin est particulièrement fort lors des grands événements internationaux (Jeux olympiques, coupes du monde, festivals, sommets), où les structures médicales reçoivent en peu de temps un afflux de visiteurs de nationalités très diverses. Il l'est aussi dans les pays multilingues et les zones à forte population migrante, où un même service peut accueillir des patients parlant des dizaines de langues différentes.
 
-Nous proposons un assistant génératif multimodal destiné à l'infirmier d'accueil et d'orientation. Le patient décrit oralement sa plainte dans sa propre langue et sa pièce d'identité est photographiée. Le système génère ensuite automatiquement une fiche de triage structurée en français. Celle-ci regroupe l'identité, l'âge, le motif de consultation, les symptômes, l'intensité de la douleur, les allergies, les traitements en cours et un niveau d'urgence suggéré selon l'échelle FRENCH, l'échelle de triage de référence des urgences françaises, ainsi qu'un court résumé pour le soignant.
+Nous proposons un assistant génératif multimodal destiné à l'infirmier d'accueil et d'orientation. Le patient décrit oralement sa plainte dans sa propre langue et sa pièce d'identité est photographiée. Le système génère ensuite automatiquement une fiche de triage structurée en français. Celle-ci regroupe l'identité, l'âge, le motif de consultation, les symptômes, l'intensité de la douleur, les allergies, les traitements en cours et un niveau d'urgence suggéré selon l'échelle FRENCH~\cite{french}, l'échelle de triage de référence des urgences françaises, ainsi qu'un court résumé pour le soignant.
 
 Pour cela, la chaîne de traitement procède en trois étapes. Elle identifie d'abord la langue parlée par le patient, transcrit son discours et le traduit si nécessaire. Elle extrait en parallèle les informations d'identité de la pièce photographiée, en privilégiant une lecture rapide et peu coûteuse des zones standardisées du document et en ne recourant à une analyse visuelle plus approfondie qu'en dernier recours. Enfin, elle fusionne l'ensemble de ces informations pour générer une fiche de triage fiable et directement exploitable par le soignant.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{pipeline.png}
+  \includegraphics[width=\textwidth]{img/pipeline.png}
   \caption{Schéma du pipeline}
   \label{fig:pipeline}
 \end{figure}
@@ -57,11 +57,272 @@ Pour cela, la chaîne de traitement procède en trois étapes. Elle identifie d'
 
 \subsection{Pièces d'identité}
 
-Utiliser de vraies pièces d'identité pour développer et évaluer le module d'extraction poserait d'évidents problèmes de confidentialité et de conformité au RGPD. Nous nous appuyons donc sur MIDV-2020 (\textit{Mobile Identity Document Video dataset}), un jeu de données public conçu pour la recherche sur la reconnaissance de documents d'identité. Il contient 1\,000 documents d'identité fictifs mais réalistes, répartis en 10 types : cartes d'identité, passeports et permis de conduire de plusieurs pays européens. Chaque document porte un visage généré artificiellement et des données personnelles inventées (nom, prénom, date de naissance, numéro de document, etc.). Certains, comme les passeports, comportent une zone de lecture automatique (MRZ).
+Utiliser de vraies pièces d'identité pour développer et évaluer le module d'extraction poserait d'évidents problèmes de confidentialité et de conformité au RGPD. Nous nous appuyons donc sur MIDV-2020 (\textit{Mobile Identity Document Video dataset})~\cite{midv2020}, un jeu de données public conçu pour la recherche sur la reconnaissance de documents d'identité. Il contient 1\,000 documents d'identité fictifs mais réalistes, répartis en 10 types : cinq cartes d'identité et cinq passeports, principalement européens. Chaque document porte un visage généré artificiellement et des données personnelles inventées (nom, prénom, date de naissance, numéro de document, etc.). Certains, comme les passeports, comportent une zone de lecture automatique (MRZ).
 
-Chaque document est disponible sous plusieurs formes : le modèle original, une version numérisée, une photographie et une courte vidéo prise au smartphone. Ces deux dernières se rapprochent des conditions réelles d'utilisation de notre outil : prise de vue à main levée, éclairage variable, reflets, perspective et arrière-plans divers. Le jeu de données fournit aussi des annotations détaillées (contour du document, position et valeur de chaque champ textuel), qui servent de vérité terrain pour mesurer la qualité de l'extraction d'identité.
+Chaque document est disponible sous plusieurs formes : le modèle original (\textit{template}), des versions numérisées, une photographie et une courte vidéo prises au smartphone. Dans un premier temps, nous utilisons \textbf{uniquement les modèles originaux} et leurs annotations, qui servent de vérité terrain pour mesurer la qualité de l'extraction d'identité. Ce choix limite le volume à télécharger (le jeu complet pèse 124\,Go) et permet de mettre au point et d'évaluer la lecture des champs indépendamment de la qualité de la prise de vue.
+
+\paragraph{Limite.} Ces images sont numériques, nettes et cadrées sur le document : elles ne comportent ni perspective, ni reflet, ni flou, ni éclairage variable, ni arrière-plan. Elles ne représentent donc pas les conditions réelles d'utilisation, où la pièce est photographiée à l'accueil des urgences. Les scores obtenus mesurent la capacité du modèle à lire et à structurer les champs. Ils sont probablement optimistes et ne permettent pas de conclure sur la robustesse du module à la prise de vue. Une évaluation sur les photographies de MIDV-2020, prises dans des conditions variées (faible éclairage, reflets, distorsions de perspective, arrière-plans chargés), serait nécessaire pour mesurer cet écart. Comparer un même document sous ses deux formes permettrait alors de distinguer les erreurs de lecture de celles dues à la capture.
 
 \subsection{Discours du patient}
+\label{sec:discours}
 
+Enregistrer de vrais patients poserait les mêmes problèmes de confidentialité que les pièces d'identité. Nous construisons donc un jeu de données fictif : des scripts de patients sont d'abord rédigés, puis convertis en voix synthétiques. Quelques enregistrements en voix naturelle complètent l'ensemble.
+
+\paragraph{Composition.} Le jeu couvre quatre langues (français, anglais, espagnol et italien) et 45 patients fictifs. Cinq patients \textit{communs} s'expriment dans les quatre langues, ce qui permet de comparer les langues à contenu médical égal. Quarante patients \textit{uniques}, dix par langue, apportent de la diversité (tableau~\ref{tab:voix}). Les voix synthétiques sont réparties en 20 audios de validation (patients uniques) et 40 de test (20 uniques et 20 communs).
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lcc}
+    \hline
+    & Par langue & Total \\
+    \hline
+    Voix synthétiques, 5 patients communs & 5 & 20 \\
+    Voix synthétiques, 40 patients uniques & 10 & 40 \\
+    \textbf{Total des voix synthétiques} & \textbf{15} & \textbf{60} \\
+    \hline
+    Voix naturelles, 1 patient commun & 1 & 4 \\
+    \hline
+  \end{tabular}
+  \caption{Composition du jeu de données vocal (nombre d'audios)}
+  \label{tab:voix}
+\end{table}
+
+\paragraph{Diversité des patients.} Les niveaux d'urgence FRENCH 2, 3A, 3B, 4 et 5 sont représentés à parts égales, avec trois patients par niveau et par langue. Le niveau 1 est exclu, car un patient en détresse vitale ne décrit généralement pas ses symptômes. Le jeu compte 23 femmes et 22 hommes. Les scripts ne contiennent ni nom, ni date de naissance, ni âge : ces informations proviennent uniquement de la pièce d'identité. Les motifs couvrent dix familles : douleur thoracique, respiration, abdomen, neurologie, traumatisme, allergie, fièvre, urinaire, peau et malaise. La façon de parler est claire, désordonnée ou hésitante.
+
+\paragraph{Informations manquantes.} Un patient ne dit pas toujours tout. La douleur, les allergies ou les traitements sont donc absents de certains scripts (tableau~\ref{tab:manquantes}). Une information non évoquée vaut \texttt{null} dans la fiche attendue, tandis qu'une absence dite explicitement (\og je n'ai pas d'allergie \fg{}) vaut \texttt{[]}. Une douleur décrite sans chiffre vaut aussi \texttt{null}. Cette distinction permet de mesurer si le modèle invente des informations.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lcc}
+    \hline
+    Script & Patients & Audios \\
+    \hline
+    Complet & 18 & 24 \\
+    1 information manquante & 14 & 20 \\
+    2 informations manquantes & 9 & 12 \\
+    3 informations manquantes & 4 & 4 \\
+    \hline
+    \textbf{Total} & \textbf{45} & \textbf{60} \\
+    \hline
+  \end{tabular}
+  \caption{Répartition des informations manquantes}
+  \label{tab:manquantes}
+\end{table}
+
+\paragraph{Rédaction des scripts.} Pour chaque patient, la fiche attendue est écrite en premier et sert de vérité terrain. Le script est ensuite généré à partir de cette fiche avec Claude Opus~5.5 (Anthropic)~\cite{opus55}, qui ne fait pas partie du pipeline évalué. Il compte quatre à cinq phrases, soit environ 80 mots en français, à la première personne et en langage courant. Le modèle a pour consigne de ne rien ajouter au contenu médical de la fiche, de ne pas évoquer les champs \texttt{null} et de ne donner ni nom, ni diagnostic, ni niveau d'urgence. Une traduction française de référence accompagne chaque script en langue étrangère. Scripts, traductions et niveaux d'urgence sont ensuite relus.
+
+\paragraph{Voix synthétiques.} Les 60 audios sont générés avec XTTS-v2~\cite{xtts}, un modèle de synthèse vocale multilingue, à raison de quatre voix par langue (deux femmes et deux hommes). Ils sont convertis en WAV mono 16\,kHz, puis écoutés un par un. Ceux qui comportent des mots manquants, répétés ou inventés sont régénérés.
+
+\paragraph{Voix naturelles.} Le script complet d'un même patient commun est lu dans chaque langue par un volontaire, avec son consentement écrit. La transcription de référence est corrigée selon ce qui a réellement été dit. Ces enregistrements servent uniquement au test et sont comparés aux voix synthétiques du même script.
+
+\paragraph{Limites.} Les voix synthétiques sont probablement plus faciles à transcrire que de vraies voix de patients : diction nette, peu d'hésitations, pas de bruit de fond. Avec quatre enregistrements, la comparaison aux voix naturelles reste qualitative. Enfin, les scripts écrits par un modèle de langue peuvent être plus cohérents et moins variés que le discours réel.
+
+Le choix des langues est une autre limite importante. Les quatre langues retenues sont européennes, s'écrivent en alphabet latin et appartiennent à la famille indo-européenne ; trois d'entre elles (français, espagnol et italien) sont des langues romanes proches. Ce sont aussi des langues bien représentées dans les données d'entraînement des modèles, dans une industrie technologique encore très centrée sur le monde occidental. Elles constituent donc un cas favorable pour la reconnaissance vocale, la traduction et la synthèse. Nos résultats ne peuvent pas être généralisés aux langues éloignées ou peu dotées en ressources numériques (arabe dialectal, wolof, pachto ou tigrigna, par exemple), alors que leurs locuteurs sont parmi ceux pour qui un tel outil serait le plus utile. Une évaluation sur ces langues serait indispensable avant tout usage réel, sous peine de renforcer une inégalité d'accès aux soins. Ce choix est pragmatique : nous devons pouvoir relire les scripts et contrôler les audios.
+
+% ===============================================================
+\section{Fiche de triage attendue}
+% ===============================================================
+
+La sortie du système est une fiche de triage en français, quelle que soit la langue du patient. Elle est produite au format JSON, puis mise en forme pour le soignant. Ce format structuré rend la sortie vérifiable automatiquement, comparable champ par champ à une vérité terrain et réutilisable par un autre logiciel.
+
+\subsection{Contenu de la fiche}
+
+Le tableau~\ref{tab:fiche} décrit les champs attendus et leur origine.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lp{6.6cm}p{4.8cm}}
+    \hline
+    Champ & Contenu & Origine \\
+    \hline
+    \texttt{identite} & Nom, prénom, date de naissance et âge & Pièce d'identité (âge calculé) \\
+    \texttt{langue} & Langue parlée : \texttt{fr}, \texttt{en}, \texttt{es} ou \texttt{it} & Reconnaissance vocale \\
+    \texttt{motif} & Raison principale de la venue, en quelques mots & Discours du patient \\
+    \texttt{symptomes} & Liste des symptômes évoqués & Discours du patient \\
+    \texttt{douleur} & Intensité de 0 à 10 & Discours du patient \\
+    \texttt{allergies} & Liste des allergies & Discours du patient \\
+    \texttt{traitements} & Liste des traitements en cours ou pris récemment & Discours du patient \\
+    \texttt{niveau\_french} & Niveau d'urgence : 1, 2, 3A, 3B, 4 ou 5 & Suggéré par le modèle \\
+    \texttt{resume} & Une ou deux phrases pour le soignant & Rédigé par le modèle \\
+    \hline
+  \end{tabular}
+  \caption{Champs de la fiche de triage}
+  \label{tab:fiche}
+\end{table}
+
+\subsection{Règles de remplissage}
+
+\begin{itemize}
+  \item \textbf{Ne rien inventer.} Chaque information médicale de la fiche doit avoir été dite par le patient. Aucun diagnostic n'est posé. Les symptômes niés (\og je n'ai pas de fièvre \fg{}) ne figurent pas dans la liste.
+  \item \textbf{Distinguer l'absence du silence.} Pour les allergies et les traitements, \texttt{[]} signifie que le patient a dit ne pas en avoir, et \texttt{null} qu'il n'en a pas parlé. Les confondre serait dangereux : afficher \og aucune allergie \fg{} pour un patient qui n'a rien dit pourrait conduire à lui administrer un produit auquel il est allergique.
+  \item \textbf{Ne pas estimer la douleur.} Le champ ne contient qu'une valeur chiffrée donnée par le patient. S'il en cite plusieurs, on retient celle qui décrit sa douleur principale, et non son maximum au toucher ou au mouvement. \og J'ai très mal \fg{} donne \texttt{null}, et \og je n'ai pas mal, zéro \fg{} donne \texttt{0}.
+  \item \textbf{Ne pas réécrire l'identité.} Elle est recopiée depuis le module d'extraction et l'âge est calculé par le programme. Un champ illisible vaut \texttt{null}.
+  \item \textbf{Respecter le format.} Tous les champs sont présents, même lorsqu'ils valent \texttt{null}, et le niveau d'urgence appartient à la liste autorisée.
+\end{itemize}
+
+Le niveau d'urgence, de 1 (le plus urgent) à 5 (le moins urgent), n'est qu'une \textbf{suggestion}. Il est toujours validé par l'infirmier, qui dispose d'éléments que le système n'a pas, comme les constantes vitales et l'examen du patient. Le discours seul ne suffit donc pas toujours à déterminer ce niveau, en particulier pour distinguer des niveaux voisins. Le niveau 1 fait partie des valeurs possibles, mais il n'est pas représenté dans notre jeu de données.
+
+\subsection{Exemple}
+
+Le script suivant est celui d'un patient commun du jeu de données (\texttt{p02}), dans sa version française :
+
+\begin{quote}
+\og Bonjour, depuis hier soir j'ai très mal au ventre, surtout en bas à droite, et ça m'a réveillée plusieurs fois pendant la nuit. Ce matin j'ai vomi deux fois et j'avais trente-huit cinq de fièvre quand j'ai pris ma température chez moi. La douleur est à sept sur dix, elle augmente dès que je marche ou que je tousse. Je suis allergique à la pénicilline, mais à rien d'autre. Je ne prends aucun médicament en ce moment. \fg{}
+\end{quote}
+
+En l'associant à une identité fictive, la fiche attendue est :
+
+\begin{small}
+\begin{verbatim}
+{
+  "identite": {"nom": "MARTIN", "prenom": "CLARA",
+               "date_naissance": "1999-05-12", "age": 27},
+  "langue": "fr",
+  "motif": "Douleur abdominale",
+  "symptomes": ["douleur abdominale en bas à droite",
+                "vomissements", "fièvre"],
+  "douleur": 7,
+  "allergies": ["pénicilline"],
+  "traitements": [],
+  "niveau_french": "3A",
+  "resume": "Patiente de 27 ans, douleur abdominale en bas à droite
+depuis la veille au soir (7/10), vomissements et fièvre à 38,5. Allergie
+à la pénicilline, aucun traitement."
+}
+\end{verbatim}
+\end{small}
+
+Le résumé est coupé ici sur plusieurs lignes pour la lisibilité. La patiente dit ne prendre aucun médicament, d'où la liste vide. Si elle n'en avait pas parlé, \texttt{traitements} vaudrait \texttt{null}, affiché \og non renseigné \fg{} dans la fiche mise en forme. Le niveau 3A est celui retenu dans notre vérité terrain, sous réserve de la relecture décrite en section~\ref{sec:discours}.
+
+% ===============================================================
+\section{Choix initiaux des modèles}
+\label{sec:modeles}
+% ===============================================================
+
+Le pipeline assemble quatre modèles pré-entraînés, un par tâche. Ils sont choisis selon cinq critères : couverture des quatre langues, adéquation à la tâche, exécution sur le GPU T4 de Google Colab (environ 15\,Go de mémoire utilisable), poids téléchargeables et licence compatible avec un projet pédagogique. Des poids exécutables localement sont importants ici : en usage réel, la voix et l'identité d'un patient ne devraient pas être envoyées à un service externe.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{llccl}
+    \hline
+    Tâche & Modèle retenu & Paramètres & Mémoire (poids) & Licence \\
+    \hline
+    ASR & Whisper large-v3-turbo & 0,8 milliard & 1,6\,Go & MIT \\
+    Traduction & NLLB-200 distillé & 0,6 milliard & 1,2\,Go & CC-BY-NC \\
+    VLM & Qwen2.5-VL-3B-Instruct & environ 4 milliards & 8\,Go & Qwen Research \\
+    LLM & Qwen2.5-7B-Instruct & 7,6 milliards & 4 à 5\,Go & Apache 2.0 \\
+    \hline
+  \end{tabular}
+  \caption{Modèles retenus. La mémoire est une estimation pour les poids seuls (16 bits, 4 bits pour le LLM), à confirmer par la mesure.}
+  \label{tab:modeles}
+\end{table}
+
+\subsection{Reconnaissance vocale : Whisper}
+
+Whisper~\cite{whisper} est un modèle encodeur-décodeur de type Transformer : l'encodeur traite le spectrogramme de l'audio et le décodeur génère le texte mot à mot. Nous l'avons retenu car il \textbf{détecte la langue et transcrit avec un seul modèle}, ce qui correspond exactement aux deux sorties attendues de ce module, et qu'il couvre nos quatre langues.
+
+La version large-v3-turbo~\cite{whisperturbo} est une version allégée de large-v3, dont le décodeur passe de 32 à 4 couches : elle est beaucoup plus rapide, au prix d'une légère perte de qualité. Nous la comparerons à Whisper small (0,24 milliard de paramètres) pour savoir si un modèle plus léger suffit. Whisper peut aussi traduire directement, mais seulement vers l'anglais, d'où le besoin d'un traducteur.
+
+\textbf{Limites.} Whisper peut produire des mots qui n'ont pas été prononcés ou des répétitions, et ses auteurs déconseillent son emploi dans des contextes de décision à haut risque~\cite{whisperturbo}. Une hallucination pourrait ajouter un symptôme. La transcription d'origine reste donc affichée au soignant.
+
+\subsection{Traduction : NLLB-200}
+
+NLLB-200~\cite{nllb} est un modèle encodeur-décodeur spécialisé dans la traduction entre environ 200 langues. Il traduit \textbf{directement vers le français}, sans passer par l'anglais, et un seul modèle suffit pour toutes nos langues sources. Sa couverture permettrait aussi d'étendre plus tard le système à des langues peu dotées. Nous utilisons la version distillée à 0,6 milliard de paramètres, que nous comparerons à celle à 1,3 milliard. Lorsque la langue détectée est le français, cette étape est ignorée.
+
+NLLB étant conçu pour traduire une phrase à la fois, la transcription est découpée en phrases. L'inconvénient est la perte du contexte entre elles.
+
+\textbf{Limites.} Les auteurs indiquent que NLLB n'est pas destiné aux textes spécialisés, \textbf{notamment médicaux}~\cite{nllbcard}. C'est la principale réserve sur ce choix. Elle est en partie atténuée par la nature de nos textes, des paroles de patients en langage courant, mais une erreur sur une négation ou un médicament resterait grave.
+
+\subsection{Lecture de la pièce d'identité : Qwen2.5-VL}
+
+Un modèle vision-langage (VLM) reçoit une image et une consigne, et répond par du texte. Contrairement à un OCR classique, qui renvoie du texte brut, il peut \textbf{associer chaque valeur à son champ} (nom, date de naissance, date d'expiration) sans règle écrite pour chacun des dix types de documents, et répondre directement en JSON.
+
+Qwen2.5-VL~\cite{qwen25vl} a été retenu pour ses capacités de lecture de documents et de sortie structurée. Sa version 3B obtient 93,9 sur DocVQA, contre 91,6 pour InternVL2.5-4B~\cite{qwenvlcard}, et tient sur un T4. Une alternative plus récente, Qwen3-VL-4B, a une licence plus permissive (Apache 2.0) et annonce une reconnaissance de texte étendue à 32 langues. Elle constitue la première alternative à tester si les résultats sont insuffisants.
+
+\textbf{Limites.} Un VLM peut produire un nom plausible mais faux, sans le signaler. Les documents de MIDV-2020 en alphabet non latin sont un risque supplémentaire. Une lecture de la zone MRZ, dont les chiffres de contrôle permettent de détecter une erreur, est envisagée en complément pour les passeports. La licence de la version 3B limite son usage à la recherche et à l'évaluation.
+
+\subsection{Génération de la fiche : Qwen2.5}
+
+Le LLM lit le texte français et produit les champs de la fiche. Qwen2.5-7B-Instruct~\cite{qwen25} a été retenu parce qu'il prend en charge le français, que ses auteurs mettent en avant la \textbf{génération de sorties structurées, en particulier en JSON}~\cite{qwencard}, et que sa licence Apache 2.0 est permissive. Quantifié en 4 bits, il tient sur un T4.
+
+Le LLM ne traite que ce qui demande de comprendre le discours : motif, symptômes, douleur, allergies, traitements, niveau d'urgence et résumé. L'identité, l'âge et la langue sont \textbf{insérés par le programme}, ce qui supprime un risque d'erreur. La sortie est validée par un schéma. Si elle est invalide, une génération contrainte par ce schéma est utilisée.
+
+Nous comparerons trois configurations : consigne seule, consigne avec exemples, puis sortie contrainte. Le fine-tuning n'est pas retenu à ce stade, car nos 60 scripts sont réservés à la validation et au test.
+
+\textbf{Limites.} Le modèle n'est pas spécialisé en médecine et peut inventer une information ou confondre \texttt{null} et \texttt{[]}. Une sortie contrainte garantit le format, pas l'exactitude du contenu.
+
+\subsection{Pourquoi quatre modèles plutôt qu'un seul ?}
+
+Un modèle multimodal unique, traitant l'audio et l'image, simplifierait l'architecture. Nous préférons un assemblage pour trois raisons. Chaque sortie intermédiaire est \textbf{vérifiable} et évaluable séparément, ce qui permet de localiser l'origine d'une erreur. Chaque modèle peut être \textbf{remplacé} sans toucher aux autres. Enfin, des modèles de taille modérée, chargés si besoin l'un après l'autre, tiennent sur un GPU gratuit. La contrepartie est la \textbf{propagation des erreurs} : un mot mal transcrit peut être mal traduit, puis fausser la fiche. Nous la mesurerons en remplaçant tour à tour chaque sortie par sa référence.
+
+\subsection{Coûts}
+
+Les modèles étant utilisés tels quels, le \textbf{coût d'entraînement est nul}. Aucune API payante n'est utilisée dans le pipeline et l'inférence se fait sur le GPU gratuit de Colab. Les poids des quatre modèles représentent environ 15 à 16\,Go cumulés selon le tableau~\ref{tab:modeles}, sans compter la mémoire de calcul : ils ne peuvent donc pas être chargés ensemble de façon fiable sur un T4, et seront chargés successivement ou davantage quantifiés. Le temps et la mémoire réels de chaque module seront mesurés.
+
+\begin{thebibliography}{99}
+
+\bibitem{french}
+P. Taboulet \textit{et al.}
+\newblock \og Triage with the French Emergency Nurses Classification in Hospital scale: reliability and validity \fg{}.
+\newblock \textit{European Journal of Emergency Medicine}, 16(2), p. 61--67, 2009. DOI : \href{https://doi.org/10.1097/mej.0b013e328304ae57}{10.1097/mej.0b013e328304ae57}.
+
+\bibitem{midv2020}
+K.B. Bulatov, E.V. Emelianova, D.V. Tropin, N.S. Skoryukina, Y.S. Chernyshova, A.V. Sheshkus, S.A. Usilin, Z. Ming, J.-C. Burie, M.M. Luqman, V.V. Arlazarov.
+\newblock \og MIDV-2020: A Comprehensive Benchmark Dataset for Identity Document Analysis \fg{}.
+\newblock \textit{Computer Optics} (submitted), 2021.
+
+\bibitem{opus55}
+Anthropic.
+\newblock \og Claude Opus 5.5 \fg{}.
+\newblock Page de présentation, \url{https://www.anthropic.com/news/claude-opus-5-5}, 2026.
+
+\bibitem{xtts}
+E. Casanova, K. Davis, E. Gölge, G. Göknar, I. Gulea, L. Hart, A. Aljafari, J. Meyer, R. Morais, S. Olayemi, J. Weber.
+\newblock \og XTTS: a Massively Multilingual Zero-Shot Text-to-Speech Model \fg{}.
+\newblock \textit{Interspeech}, 2024. \href{https://arxiv.org/abs/2406.04904}{arXiv:2406.04904}.
+
+\bibitem{whisper}
+A. Radford, J.W. Kim, T. Xu, G. Brockman, C. McLeavey, I. Sutskever.
+\newblock \og Robust Speech Recognition via Large-Scale Weak Supervision \fg{}.
+\newblock \href{https://arxiv.org/abs/2212.04356}{arXiv:2212.04356}, 2022.
+
+\bibitem{whisperturbo}
+OpenAI.
+\newblock \og whisper-large-v3-turbo \fg{}.
+\newblock Fiche du modèle, Hugging Face. \href{https://huggingface.co/openai/whisper-large-v3-turbo}{huggingface.co/openai/whisper-large-v3-turbo}.
+
+\bibitem{nllb}
+NLLB Team, M.R. Costa-jussà, J. Cross \textit{et al.}
+\newblock \og No Language Left Behind: Scaling Human-Centered Machine Translation \fg{}.
+\newblock \href{https://arxiv.org/abs/2207.04672}{arXiv:2207.04672}, 2022.
+
+\bibitem{nllbcard}
+Meta AI.
+\newblock \og nllb-200-distilled-600M \fg{}.
+\newblock Fiche du modèle, Hugging Face. \href{https://huggingface.co/facebook/nllb-200-distilled-600M}{huggingface.co/facebook/nllb-200-distilled-600M}.
+
+\bibitem{qwen25vl}
+S. Bai, K. Chen, X. Liu \textit{et al.}
+\newblock \og Qwen2.5-VL Technical Report \fg{}.
+\newblock \href{https://arxiv.org/abs/2502.13923}{arXiv:2502.13923}, 2025.
+
+\bibitem{qwenvlcard}
+Qwen.
+\newblock \og Qwen2.5-VL-3B-Instruct \fg{}.
+\newblock Fiche du modèle, Hugging Face. \href{https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct}{huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct}.
+
+\bibitem{qwen25}
+Qwen, A. Yang, B. Yang \textit{et al.}
+\newblock \og Qwen2.5 Technical Report \fg{}.
+\newblock \href{https://arxiv.org/abs/2412.15115}{arXiv:2412.15115}, 2024.
+
+\bibitem{qwencard}
+Qwen.
+\newblock \og Qwen2.5-7B-Instruct \fg{}.
+\newblock Fiche du modèle, Hugging Face. \href{https://huggingface.co/Qwen/Qwen2.5-7B-Instruct}{huggingface.co/Qwen/Qwen2.5-7B-Instruct}.
+
+\end{thebibliography}
 
 \end{document}
