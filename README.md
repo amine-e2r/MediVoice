@@ -8,14 +8,14 @@ Rendu : **4 décembre 2026**. Contexte : [rapport.tex](rapport.tex).
 
 ## 1. Dataset voix
 
-- [ ] Choisir les langues et écrire les scénarios patients (texte source, français, fiche attendue)
-- [ ] **Voix synthétiques** : générer les audios avec un TTS
+- [x] Choisir les langues et écrire les scénarios patients (texte source, français, fiche attendue)
+- [x] **Voix synthétiques** : générer les audios avec un TTS
 - [ ] **Voix naturelles** : enregistrer des volontaires (avec consentement)
 - [ ] Séparer train / val / test
 
 ## 2. Dataset carte
 
-- [ ] Demander l'accès à MIDV-2020
+- [x] Demander l'accès à MIDV-2020
 - [ ] Sélectionner les images et préparer les annotations en JSON
 - [ ] Séparer val / test
 
