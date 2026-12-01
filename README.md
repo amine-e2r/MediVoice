@@ -16,8 +16,8 @@ Rendu : **4 décembre 2026**. Contexte : [rapport.tex](rapport.tex).
 ## 2. Dataset carte
 
 - [x] Demander l'accès à MIDV-2020
-- [ ] Sélectionner les images et préparer les annotations en JSON
-- [ ] Séparer val / test
+- [x] Sélectionner les images et préparer les annotations en JSON
+- [x] Séparer val / test
 
 ## 3. Pipeline
 

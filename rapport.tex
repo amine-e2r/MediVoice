@@ -61,7 +61,33 @@ Utiliser de vraies pièces d'identité pour développer et évaluer le module d'
 
 Chaque document est disponible sous plusieurs formes : le modèle original (\textit{template}), des versions numérisées, une photographie et une courte vidéo prises au smartphone. Dans un premier temps, nous utilisons \textbf{uniquement les modèles originaux} et leurs annotations, qui servent de vérité terrain pour mesurer la qualité de l'extraction d'identité. Ce choix limite le volume à télécharger (le jeu complet pèse 124\,Go) et permet de mettre au point et d'évaluer la lecture des champs indépendamment de la qualité de la prise de vue.
 
-\paragraph{Limite.} Ces images sont numériques, nettes et cadrées sur le document : elles ne comportent ni perspective, ni reflet, ni flou, ni éclairage variable, ni arrière-plan. Elles ne représentent donc pas les conditions réelles d'utilisation, où la pièce est photographiée à l'accueil des urgences. Les scores obtenus mesurent la capacité du modèle à lire et à structurer les champs. Ils sont probablement optimistes et ne permettent pas de conclure sur la robustesse du module à la prise de vue. Une évaluation sur les photographies de MIDV-2020, prises dans des conditions variées (faible éclairage, reflets, distorsions de perspective, arrière-plans chargés), serait nécessaire pour mesurer cet écart. Comparer un même document sous ses deux formes permettrait alors de distinguer les erreurs de lecture de celles dues à la capture.
+\paragraph{Séparation des données.} Le VLM étant utilisé sans entraînement à ce stade, nous ne constituons pas d'ensemble d'entraînement. La validation (60 documents) sert à régler le module : consigne, exemples, format de sortie et choix du modèle. Le test (200 documents) est réservé à la mesure finale, une fois la configuration figée. Le tirage est aléatoire, à graine fixe, et stratifié par type de document et par sexe : chaque type fournit 6 documents de validation et 20 de test, avec autant de femmes que d'hommes (tableau~\ref{tab:split_id}). Les autres documents forment une réserve, disponible en cas de fine-tuning. Limiter le test à 200 documents réduit le temps d'inférence.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lcc}
+    \hline
+    Ensemble & Par type & Total \\
+    \hline
+    Validation & 6 (3 F + 3 H) & 60 \\
+    Test & 20 (10 F + 10 H) & 200 \\
+    Réserve & 71 à 74 & 733 \\
+    Exclus & 0 à 3 & 7 \\
+    \hline
+    \textbf{Total} & \textbf{100} & \textbf{1\,000} \\
+    \hline
+  \end{tabular}
+  \caption{Séparation des pièces d'identité (nombre de documents)}
+  \label{tab:split_id}
+\end{table}
+
+\paragraph{Documents exclus.} Des contrôles automatiques écartent sept documents : trois passeports azerbaïdjanais dont la date de naissance diffère de celle de la MRZ, deux cartes finlandaises portant le même numéro et deux cartes slovaques portant les mêmes nom et prénom.
+
+\paragraph{Vérité terrain.} Les annotations sont ramenées aux champs de la fiche : nom, prénom et date de naissance, celle-ci au format ISO. Pour la Grèce et l'Azerbaïdjan, la référence est la version latine imprimée sur le document. Les documents russes restent en cyrillique, seul alphabet des champs annotés. Pour l'Espagne, le nom réunit les deux noms de famille.
+
+\paragraph{Limites.} Les dix types sont présents en validation et en test. Nous mesurons donc la lecture de nouveaux documents de types connus, et non la généralisation à un type de document jamais rencontré.
+
+Par ailleurs, ces images sont numériques, nettes et cadrées sur le document : elles ne comportent ni perspective, ni reflet, ni flou, ni éclairage variable, ni arrière-plan. Elles ne représentent donc pas les conditions réelles d'utilisation, où la pièce est photographiée à l'accueil des urgences. Les scores obtenus mesurent la capacité du modèle à lire et à structurer les champs. Ils sont probablement optimistes et ne permettent pas de conclure sur la robustesse du module à la prise de vue. Une évaluation sur les photographies de MIDV-2020, prises dans des conditions variées (faible éclairage, reflets, distorsions de perspective, arrière-plans chargés), serait nécessaire pour mesurer cet écart. Comparer un même document sous ses deux formes permettrait alors de distinguer les erreurs de lecture de celles dues à la capture.
 
 \subsection{Discours du patient}
 \label{sec:discours}
