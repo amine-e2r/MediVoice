@@ -42,12 +42,12 @@ Ce besoin est particulièrement fort lors des grands événements internationaux
 
 Nous proposons un assistant génératif multimodal destiné à l'infirmier d'accueil et d'orientation. Le patient décrit oralement sa plainte dans sa propre langue et sa pièce d'identité est photographiée. Le système génère ensuite automatiquement une fiche de triage structurée en français. Celle-ci regroupe l'identité, l'âge, le motif de consultation, les symptômes, l'intensité de la douleur, les allergies, les traitements en cours et un niveau d'urgence suggéré selon l'échelle FRENCH~\cite{french}, l'échelle de triage de référence des urgences françaises, ainsi qu'un court résumé pour le soignant.
 
-Pour cela, la chaîne de traitement procède en trois étapes. Elle identifie d'abord la langue parlée par le patient, transcrit son discours et le traduit si nécessaire. Elle extrait en parallèle les informations d'identité de la pièce photographiée, en privilégiant une lecture rapide et peu coûteuse des zones standardisées du document et en ne recourant à une analyse visuelle plus approfondie qu'en dernier recours. Enfin, elle fusionne l'ensemble de ces informations pour générer une fiche de triage fiable et directement exploitable par le soignant.
+Pour cela, la chaîne de traitement procède en quatre étapes (figure~\ref{fig:pipeline}). Elle identifie d'abord la langue parlée par le patient, transcrit son discours et le traduit en français si nécessaire. Elle lit ensuite le nom, le prénom et la date de naissance sur la pièce photographiée, et en déduit l'âge. À partir du texte français et de l'âge, un modèle de langue rédige la fiche médicale. Enfin, le programme concatène cette fiche, l'identité et la langue pour former la fiche finale, sans nouvelle intervention d'un modèle.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{img/pipeline.png}
-  \caption{Schéma du pipeline}
+  \includegraphics[width=0.85\textwidth]{img/pipeline.png}
+  \caption{Schéma du pipeline : entrées (vert), modèles (violet), données intermédiaires et concaténation (gris), sorties (orange)}
   \label{fig:pipeline}
 \end{figure}
 
@@ -57,7 +57,7 @@ Pour cela, la chaîne de traitement procède en trois étapes. Elle identifie d'
 
 \subsection{Pièces d'identité}
 
-Utiliser de vraies pièces d'identité pour développer et évaluer le module d'extraction poserait d'évidents problèmes de confidentialité et de conformité au RGPD. Nous nous appuyons donc sur MIDV-2020 (\textit{Mobile Identity Document Video dataset})~\cite{midv2020}, un jeu de données public conçu pour la recherche sur la reconnaissance de documents d'identité. Il contient 1\,000 documents d'identité fictifs mais réalistes, répartis en 10 types : cinq cartes d'identité et cinq passeports, principalement européens. Chaque document porte un visage généré artificiellement et des données personnelles inventées (nom, prénom, date de naissance, numéro de document, etc.). Certains, comme les passeports, comportent une zone de lecture automatique (MRZ).
+Utiliser de vraies pièces d'identité pour développer et évaluer le module d'extraction poserait d'évidents problèmes de confidentialité et de conformité au RGPD. Nous nous appuyons donc sur MIDV-2020 (\textit{Mobile Identity Document Video dataset})~\cite{midv2020}, un jeu de données public conçu pour la recherche sur la reconnaissance de documents d'identité. Il contient 1\,000 documents d'identité fictifs mais réalistes, répartis en 10 types : cinq cartes d'identité et cinq passeports, principalement européens. Chaque document porte un visage généré artificiellement et des données personnelles inventées (nom, prénom, date de naissance, numéro de document, etc.). Quatre des cinq types de passeport comportent une zone de lecture automatique (MRZ) annotée.
 
 Chaque document est disponible sous plusieurs formes : le modèle original (\textit{template}), des versions numérisées, une photographie et une courte vidéo prises au smartphone. Dans un premier temps, nous utilisons \textbf{uniquement les modèles originaux} et leurs annotations, qui servent de vérité terrain pour mesurer la qualité de l'extraction d'identité. Ce choix limite le volume à télécharger (le jeu complet pèse 124\,Go) et permet de mettre au point et d'évaluer la lecture des champs indépendamment de la qualité de la prise de vue.
 
@@ -137,7 +137,7 @@ Enregistrer de vrais patients poserait les mêmes problèmes de confidentialité
 
 \paragraph{Rédaction des scripts.} Pour chaque patient, la fiche attendue est écrite en premier et sert de vérité terrain. Le script est ensuite généré à partir de cette fiche avec Claude Opus~5.5 (Anthropic)~\cite{opus55}, qui ne fait pas partie du pipeline évalué. Il compte quatre à cinq phrases, soit environ 80 mots en français, à la première personne et en langage courant. Le modèle a pour consigne de ne rien ajouter au contenu médical de la fiche, de ne pas évoquer les champs \texttt{null} et de ne donner ni nom, ni diagnostic, ni niveau d'urgence. Une traduction française de référence accompagne chaque script en langue étrangère. Scripts, traductions et niveaux d'urgence sont ensuite relus.
 
-\paragraph{Voix synthétiques.} Les 60 audios sont générés avec XTTS-v2~\cite{xtts}, un modèle de synthèse vocale multilingue, à raison de quatre voix par langue (deux femmes et deux hommes). Ils sont convertis en WAV mono 16\,kHz, puis écoutés un par un. Ceux qui comportent des mots manquants, répétés ou inventés sont régénérés.
+\paragraph{Voix synthétiques.} Les 60 audios sont générés avec XTTS-v2~\cite{xtts}, un modèle de synthèse vocale multilingue, avec les quatre mêmes voix dans toutes les langues (deux femmes et deux hommes). Les voix de validation diffèrent de celles du test. Les audios sont convertis en WAV mono 16\,kHz, puis écoutés un par un. Ceux qui comportent des mots manquants, répétés ou inventés sont régénérés.
 
 \paragraph{Voix naturelles.} Le script complet d'un même patient commun est lu dans chaque langue par un volontaire, avec son consentement écrit. La transcription de référence est corrigée selon ce qui a réellement été dit. Ces enregistrements servent uniquement au test et sont comparés aux voix synthétiques du même script.
 
@@ -176,6 +176,35 @@ Le tableau~\ref{tab:fiche} décrit les champs attendus et leur origine.
   \caption{Champs de la fiche de triage}
   \label{tab:fiche}
 \end{table}
+
+\subsection{Étapes et structures intermédiaires}
+\label{sec:structures}
+
+Chaque étape produit une structure dont le schéma est vérifié par le programme (tableau~\ref{tab:etapes}). Un champ absent, inconnu ou hors des valeurs autorisées est refusé. Chaque sortie peut ainsi être contrôlée et évaluée séparément.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{clp{4.2cm}p{6.6cm}}
+    \hline
+    & Structure & Entrée & Champs produits \\
+    \hline
+    1 & \texttt{Discours} & Audio, langue quelconque & \texttt{transcription\_fr}, \texttt{langue} \\
+    2 & \texttt{Identite} & Photo de la pièce & \texttt{nom}, \texttt{prenom}, \texttt{date\_naissance}, \texttt{age} (déduit) \\
+    3 & \texttt{FicheMedicale} & Texte français, âge & \texttt{motif}, \texttt{symptomes}, \texttt{douleur}, \texttt{allergies}, \texttt{traitements}, \texttt{niveau\_french}, \texttt{resume} \\
+    4 & \texttt{FicheFinale} & \texttt{FicheMedicale}, \texttt{Identite}, langue & \texttt{identite}, \texttt{langue} et les champs de \texttt{FicheMedicale} \\
+    \hline
+  \end{tabular}
+  \caption{Étapes du pipeline et structures produites}
+  \label{tab:etapes}
+\end{table}
+
+\begin{sloppypar}
+Seule la \texttt{FicheFinale} est renvoyée à l'utilisateur. L'étape 1 enchaîne deux modèles, reconnaissance vocale puis traduction, qui restent évaluables séparément. L'étape 4 est une simple concaténation : elle ne modifie aucune valeur. L'âge est calculé à une date de référence fixe (4 décembre 2026), afin que les résultats soient reproductibles. Si la date de naissance est illisible, l'âge vaut \texttt{null} et la fiche est tout de même produite.
+
+\paragraph{État actuel.} Cette structure est mise en œuvre dans le notebook \texttt{pipeline\_one\_patient.ipynb}, qui traite un patient de validation étape par étape. L'audio et la pièce y sont associés de façon fictive, à sexe identique. À ce stade, les quatre modèles y sont remplacés par des fonctions provisoires qui renvoient les réponses de référence, sauf le résumé, qui est un texte provisoire : le notebook valide l'enchaînement et les formats, mais ne mesure aucune performance.
+
+\end{sloppypar}
 
 \subsection{Règles de remplissage}
 
@@ -219,7 +248,7 @@ depuis la veille au soir (7/10), vomissements et fièvre à 38,5. Allergie
 \end{verbatim}
 \end{small}
 
-Le résumé est coupé ici sur plusieurs lignes pour la lisibilité. La patiente dit ne prendre aucun médicament, d'où la liste vide. Si elle n'en avait pas parlé, \texttt{traitements} vaudrait \texttt{null}, affiché \og non renseigné \fg{} dans la fiche mise en forme. Le niveau 3A est celui retenu dans notre vérité terrain, sous réserve de la relecture décrite en section~\ref{sec:discours}.
+Le résumé est coupé ici sur plusieurs lignes pour la lisibilité. L'âge qu'il mentionne est celui transmis au modèle par le programme. Le sexe n'est pas transmis : le modèle ne peut que le déduire du texte, et doit l'omettre en cas de doute. La patiente dit ne prendre aucun médicament, d'où la liste vide. Si elle n'en avait pas parlé, \texttt{traitements} vaudrait \texttt{null}, affiché \og non renseigné \fg{} dans la fiche mise en forme. Le niveau 3A est celui retenu dans notre vérité terrain, sous réserve de la relecture décrite en section~\ref{sec:discours}.
 
 % ===============================================================
 \section{Choix initiaux des modèles}
@@ -251,7 +280,7 @@ Whisper~\cite{whisper} est un modèle encodeur-décodeur de type Transformer : l
 
 La version large-v3-turbo~\cite{whisperturbo} est une version allégée de large-v3, dont le décodeur passe de 32 à 4 couches : elle est beaucoup plus rapide, au prix d'une légère perte de qualité. Nous la comparerons à Whisper small (0,24 milliard de paramètres) pour savoir si un modèle plus léger suffit. Whisper peut aussi traduire directement, mais seulement vers l'anglais, d'où le besoin d'un traducteur.
 
-\textbf{Limites.} Whisper peut produire des mots qui n'ont pas été prononcés ou des répétitions, et ses auteurs déconseillent son emploi dans des contextes de décision à haut risque~\cite{whisperturbo}. Une hallucination pourrait ajouter un symptôme. La transcription d'origine reste donc affichée au soignant.
+\textbf{Limites.} Whisper peut produire des mots qui n'ont pas été prononcés ou des répétitions, et ses auteurs déconseillent son emploi dans des contextes de décision à haut risque~\cite{whisperturbo}. Une hallucination pourrait ajouter un symptôme. La transcription d'origine est conservée pour l'évaluation (WER), mais elle ne figure pas dans la fiche finale : le soignant ne peut donc pas y repérer lui-même une telle erreur.
 
 \subsection{Traduction : NLLB-200}
 
@@ -271,9 +300,9 @@ Qwen2.5-VL~\cite{qwen25vl} a été retenu pour ses capacités de lecture de docu
 
 \subsection{Génération de la fiche : Qwen2.5}
 
-Le LLM lit le texte français et produit les champs de la fiche. Qwen2.5-7B-Instruct~\cite{qwen25} a été retenu parce qu'il prend en charge le français, que ses auteurs mettent en avant la \textbf{génération de sorties structurées, en particulier en JSON}~\cite{qwencard}, et que sa licence Apache 2.0 est permissive. Quantifié en 4 bits, il tient sur un T4.
+Le LLM reçoit le texte français et l'âge, et produit la fiche médicale (étape~3 du tableau~\ref{tab:etapes}). Qwen2.5-7B-Instruct~\cite{qwen25} a été retenu parce qu'il prend en charge le français, que ses auteurs mettent en avant la \textbf{génération de sorties structurées, en particulier en JSON}~\cite{qwencard}, et que sa licence Apache 2.0 est permissive. Quantifié en 4 bits, il tient sur un T4.
 
-Le LLM ne traite que ce qui demande de comprendre le discours : motif, symptômes, douleur, allergies, traitements, niveau d'urgence et résumé. L'identité, l'âge et la langue sont \textbf{insérés par le programme}, ce qui supprime un risque d'erreur. La sortie est validée par un schéma. Si elle est invalide, une génération contrainte par ce schéma est utilisée.
+Le LLM ne traite que ce qui demande de comprendre le discours : motif, symptômes, douleur, allergies, traitements, niveau d'urgence et résumé. L'identité, l'âge et la langue sont \textbf{insérés par le programme} lors de la concaténation finale, ce qui supprime un risque d'erreur. Le nom, le prénom et la date de naissance ne sont jamais transmis au LLM. La sortie est validée par un schéma. Si elle est invalide, une génération contrainte par ce schéma est utilisée.
 
 Nous comparerons trois configurations : consigne seule, consigne avec exemples, puis sortie contrainte. Le fine-tuning n'est pas retenu à ce stade, car nos 60 scripts sont réservés à la validation et au test.
 
