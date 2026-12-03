@@ -48,3 +48,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# --- Résultats expérimentaux ---
+!evaluation/fiche/*.csv

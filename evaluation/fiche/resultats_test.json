@@ -1,0 +1,853 @@
+[
+    {
+        "scenario_id": "p02_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Douleur abdominale",
+            "symptomes": [
+                "douleur abdominale en bas à droite",
+                "vomissements",
+                "fièvre"
+            ],
+            "douleur": 7,
+            "allergies": [
+                "pénicilline"
+            ],
+            "traitements": [],
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Douleur abdominale et vomissements",
+            "symptomes": [
+                "douleur abdominale en bas à droite",
+                "nausées et vomissements",
+                "fièvre"
+            ],
+            "douleur": 7,
+            "allergies": [
+                "pénicilline"
+            ],
+            "traitements": [],
+            "niveau_french": "3B",
+            "resume": "Patient présentant une douleur abdominale intense en bas à droite, associée à des nausées, des vomissements et de la fièvre. Allergie à la pénicilline."
+        },
+        "json_valide": true,
+        "temps_s": 13.991123837000032,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p03_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Fièvre",
+            "symptomes": [
+                "fièvre",
+                "toux",
+                "frissons",
+                "fatigue"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": [
+                "amlodipine",
+                "paracétamol"
+            ],
+            "niveau_french": "3B"
+        },
+        "prediction": {
+            "motif": "Fièvre persistante et symptômes grippaux",
+            "symptomes": [
+                "fièvre",
+                "toux",
+                "frissons",
+                "fatigue"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": [
+                "amlodipine",
+                "paracétamol"
+            ],
+            "niveau_french": "4",
+            "resume": "Patient présentant une fièvre persistante depuis trois jours, accompagnée de toux, frissons et fatigue. Prend actuellement de l'amlodipine pour la tension artérielle et du paracétamol. Aucune allergie déclarée."
+        },
+        "json_valide": true,
+        "temps_s": 10.131774424000014,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p04_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Traumatisme de la cheville",
+            "symptomes": [
+                "douleur à la cheville",
+                "gonflement de la cheville",
+                "boiterie"
+            ],
+            "douleur": 5,
+            "allergies": null,
+            "traitements": [],
+            "niveau_french": "4"
+        },
+        "prediction": {
+            "motif": "Douleur et gonflement à la cheville droite après un accident sportif",
+            "symptomes": [
+                "gonflement",
+                "douleur",
+                "boiter"
+            ],
+            "douleur": 5,
+            "allergies": null,
+            "traitements": [],
+            "niveau_french": "3B",
+            "resume": "Patient présentant une cheville droite enflée et douloureuse après un accident pendant un match de football. La douleur est estimée à 5 sur 10. Pas de traitement en cours."
+        },
+        "json_valide": true,
+        "temps_s": 12.381991420999839,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p05_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Éruption cutanée",
+            "symptomes": [
+                "plaques rouges sur l'avant-bras",
+                "démangeaisons"
+            ],
+            "douleur": 1,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "5"
+        },
+        "prediction": {
+            "motif": "plaques rouges et démangeaisons sur l'avant-bras gauche",
+            "symptomes": [
+                "plaques rouges",
+                "démangeaisons"
+            ],
+            "douleur": 1,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "4",
+            "resume": "Patient présentant des plaques rouges et démangeaisons sur l'avant-bras gauche depuis une semaine, sans douleur significative. Travaille chez un fleuriste."
+        },
+        "json_valide": true,
+        "temps_s": 6.539219529000093,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p11_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Faiblesse du bras et trouble de la parole",
+            "symptomes": [
+                "faiblesse du bras droit",
+                "trouble de la parole",
+                "déviation de la bouche"
+            ],
+            "douleur": 0,
+            "allergies": [],
+            "traitements": [
+                "warfarine"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": {
+            "motif": "Accident vasculaire cérébral (AVC) ou syndrome de la main flasque",
+            "symptomes": [
+                "faiblesse du bras droit",
+                "dysarthrie",
+                "trouble de la parole"
+            ],
+            "douleur": 0,
+            "allergies": [],
+            "traitements": [
+                "warfarine"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient présentant des signes de possible AVC ou syndrome de la main flasque avec faiblesse du bras droit, dysarthrie et trouble de la parole. Pas de douleur signalée. Aucune allergie. Prise régulière de warfarine."
+        },
+        "json_valide": true,
+        "temps_s": 8.95076538100011,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p12_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Malaise avec perte de connaissance",
+            "symptomes": [
+                "perte de connaissance",
+                "palpitations",
+                "vertiges",
+                "douleur au coude"
+            ],
+            "douleur": 2,
+            "allergies": [
+                "iode"
+            ],
+            "traitements": null,
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Syncope et douleur au coude après chute",
+            "symptomes": [
+                "syncope",
+                "tachycardie",
+                "vertiges"
+            ],
+            "douleur": 2,
+            "allergies": [
+                "iode"
+            ],
+            "traitements": null,
+            "niveau_french": "3B",
+            "resume": "Patient ayant subi une syncope suite à une chute au travail, présentant une tachycardie et des vertiges. Douleur modérée au coude (2/10). Allergique à l'iode."
+        },
+        "json_valide": true,
+        "temps_s": 7.516008441999929,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p13_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Fièvre",
+            "symptomes": [
+                "fièvre",
+                "frissons",
+                "diarrhée"
+            ],
+            "douleur": null,
+            "allergies": [
+                "sulfamides"
+            ],
+            "traitements": [
+                "metformine"
+            ],
+            "niveau_french": "3B"
+        },
+        "prediction": {
+            "motif": "Fièvre persistante et diarrhée après voyage",
+            "symptomes": [
+                "fièvre",
+                "frissons",
+                "diarrhée"
+            ],
+            "douleur": null,
+            "allergies": [
+                "sulfamides"
+            ],
+            "traitements": [
+                "metformine"
+            ],
+            "niveau_french": "4",
+            "resume": "Patient présentant une fièvre persistante depuis dimanche, accompagnée de frissons et de diarrhée fréquente. Allergies aux sulfamides et prise régulière de metformine."
+        },
+        "json_valide": true,
+        "temps_s": 7.543474949999563,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p14_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Troubles urinaires",
+            "symptomes": [
+                "brûlures en urinant",
+                "envies fréquentes d'uriner"
+            ],
+            "douleur": 3,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "4"
+        },
+        "prediction": {
+            "motif": "Irritation urinaire et fréquence urinaire",
+            "symptomes": [
+                "brûlure pendant l'urination",
+                "envie fréquente d'uriner"
+            ],
+            "douleur": 3,
+            "allergies": null,
+            "traitements": [],
+            "niveau_french": "4",
+            "resume": "Patient présentant des symptômes d'irritation urinaire et une fréquence urinaire accrue depuis deux jours. La douleur est supportable (3/10) mais persiste. Aucun traitement en cours."
+        },
+        "json_valide": true,
+        "temps_s": 8.51704258000018,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p15_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Éternuements et nez qui coule",
+            "symptomes": [
+                "éternuements",
+                "nez qui coule",
+                "yeux qui piquent"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "pollen de graminées"
+            ],
+            "traitements": [
+                "cétirizine"
+            ],
+            "niveau_french": "5"
+        },
+        "prediction": {
+            "motif": "Allergie au pollen de graminées",
+            "symptomes": [
+                "éternuements",
+                "nez qui coule",
+                "yeux qui piquent"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "pollen de graminées"
+            ],
+            "traitements": [
+                "cétirizine"
+            ],
+            "niveau_french": "4",
+            "resume": "Patient présentant des symptômes d'allergie au pollen de graminées (éternuements, nez qui coule, yeux qui piquent) sans douleur, traité par cétirizine."
+        },
+        "json_valide": true,
+        "temps_s": 9.033260818000144,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p21_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Gonflement du visage et gêne respiratoire",
+            "symptomes": [
+                "gonflement du visage",
+                "gêne respiratoire",
+                "plaques rouges sur le corps",
+                "voix enrouée"
+            ],
+            "douleur": 1,
+            "allergies": [
+                "crevettes"
+            ],
+            "traitements": [],
+            "niveau_french": "2"
+        },
+        "prediction": {
+            "motif": "Réaction allergique à des crevettes",
+            "symptomes": [
+                "gonflement du visage",
+                "plaques rouges",
+                "voix enrouée",
+                "essoufflement"
+            ],
+            "douleur": 1,
+            "allergies": [
+                "crevettes"
+            ],
+            "traitements": [],
+            "niveau_french": "3A",
+            "resume": "Patient présentant une réaction allergique à des crevettes avec gonflement du visage, plaques rouges, voix enrouée et essoufflement. Douleur légère (1/10). Allergique aux crevettes."
+        },
+        "json_valide": true,
+        "temps_s": 10.204510805000155,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p22_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Douleur abdominale",
+            "symptomes": [
+                "douleur abdominale",
+                "vomissements",
+                "ballonnement",
+                "arrêt des gaz et des selles"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": [
+                "oméprazole"
+            ],
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Douleurs abdominales persistantes et vomissements",
+            "symptomes": [
+                "gonflement abdominal",
+                "douleur abdominale",
+                "vomissements",
+                "constipation"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": [
+                "oméprazole"
+            ],
+            "niveau_french": "4",
+            "resume": "Patient présentant des douleurs abdominales persistantes, des vomissements et une constipation depuis hier matin. A une histoire médicale d'opération abdominale il y a 5 ans. Prend actuellement de l'oméprazole."
+        },
+        "json_valide": true,
+        "temps_s": 8.843552912000177,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p23_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Douleur lombaire",
+            "symptomes": [
+                "douleur dans le bas du dos à droite",
+                "sang dans les urines",
+                "nausées"
+            ],
+            "douleur": 6,
+            "allergies": [],
+            "traitements": [
+                "allopurinol"
+            ],
+            "niveau_french": "3B"
+        },
+        "prediction": {
+            "motif": "Douleur dans le bas du dos et sang dans les urines",
+            "symptomes": [
+                "douleur dans le bas du dos à droite",
+                "sang dans les urines (un peu rose)",
+                "nausées"
+            ],
+            "douleur": 6,
+            "allergies": [],
+            "traitements": [
+                "allopurinol"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient présentant une douleur intense dans le bas du dos à droite depuis cette nuit, associée à du sang dans les urines et des nausées. La douleur varie entre 6/10 et 10/10. Aucune allergie signalée, mais prend de l'allopurinol régulièrement."
+        },
+        "json_valide": true,
+        "temps_s": 10.379435346999799,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p24_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Traumatisme du poignet",
+            "symptomes": [
+                "douleur au poignet",
+                "gonflement du poignet"
+            ],
+            "douleur": 6,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "4"
+        },
+        "prediction": {
+            "motif": "Douleur et gonflement au poignet suite à un accident de trottinette",
+            "symptomes": [
+                "gonflement au poignet",
+                "douleur au poignet"
+            ],
+            "douleur": 6,
+            "allergies": null,
+            "traitements": [],
+            "niveau_french": "3B",
+            "resume": "Patient âgé d'une inconnue, victime d'un accident de trottinette. Poignet gonflé et douleur modérée (6/10) lorsqu'il tente de le tourner. Les doigts du poignet fonctionnent normalement."
+        },
+        "json_valide": true,
+        "temps_s": 8.33896730000015,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p25_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Rougeur des épaules",
+            "symptomes": [
+                "rougeur des épaules",
+                "peau qui pèle"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "5"
+        },
+        "prediction": {
+            "motif": "Examen cutané après exposition au soleil",
+            "symptomes": [
+                "rougeur cutanée",
+                "peeling cutané"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": [],
+            "niveau_french": "5",
+            "resume": "Patiente d'origine étrangère présentant une rougeur et un peeling de la peau des épaules après exposition au soleil, sans douleur. Consultation pour examen avant voyage."
+        },
+        "json_valide": true,
+        "temps_s": 7.331108160999975,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p31_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Douleur thoracique",
+            "symptomes": [
+                "douleur thoracique irradiant dans la mâchoire",
+                "sueurs",
+                "nausées"
+            ],
+            "douleur": 8,
+            "allergies": null,
+            "traitements": [
+                "metformine"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": {
+            "motif": "Douleur thoracique et nausées",
+            "symptomes": [
+                "douleur au milieu de la poitrine",
+                "sudation intense",
+                "nausées"
+            ],
+            "douleur": 8,
+            "allergies": null,
+            "traitements": [
+                "metformine"
+            ],
+            "niveau_french": "3A",
+            "resume": "Patient présentant une douleur thoracique intense (8/10) montant jusqu'à la mâchoire, accompagnée de sudation et de nausées. Il prend actuellement de la metformine."
+        },
+        "json_valide": true,
+        "temps_s": 9.112674908999907,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p32_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Difficulté respiratoire",
+            "symptomes": [
+                "essoufflement",
+                "jambes gonflées",
+                "toux",
+                "douleur aux jambes"
+            ],
+            "douleur": 1,
+            "allergies": [],
+            "traitements": null,
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Essoufflement et gonflements des jambes",
+            "symptomes": [
+                "essoufflement",
+                "toux de nuit",
+                "gonflements des jambes"
+            ],
+            "douleur": 1,
+            "allergies": [],
+            "traitements": [],
+            "niveau_french": "3B",
+            "resume": "Patient présentant des essoufflements pour un rien, des toux de nuit, des gonflements des jambes et des tiraillements aux jambes. Pas de douleur significative. Aucune allergie déclarée."
+        },
+        "json_valide": true,
+        "temps_s": 7.775673424000161,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p33_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Traumatisme de l'épaule",
+            "symptomes": [
+                "douleur à l'épaule",
+                "déformation de l'épaule",
+                "impossibilité de lever le bras"
+            ],
+            "douleur": 7,
+            "allergies": [],
+            "traitements": [
+                "oméprazole"
+            ],
+            "niveau_french": "3B"
+        },
+        "prediction": {
+            "motif": "Douleur et déformation après chute",
+            "symptomes": [
+                "douleur à l'épaule",
+                "bosse à l'épaule",
+                "impossibilité de lever le bras"
+            ],
+            "douleur": 7,
+            "allergies": null,
+            "traitements": [
+                "oméprazole"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient tombé d'une échelle et présentant une douleur et une déformation à l'épaule gauche, impossible de lever le bras. Douleur de 7 sur 10, 10 si touchée."
+        },
+        "json_valide": true,
+        "temps_s": 8.52171107599952,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p34_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Plaques rouges et démangeaisons",
+            "symptomes": [
+                "plaques rouges sur le ventre et le dos",
+                "démangeaisons"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "ibuprofène"
+            ],
+            "traitements": [
+                "ibuprofène",
+                "loratadine"
+            ],
+            "niveau_french": "4"
+        },
+        "prediction": {
+            "motif": "Apparition de plaques rouges et démangeaisons après ingestion d'un médicament allergique",
+            "symptomes": [
+                "plaques rouges",
+                "démangeaisons"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "ibuprofène"
+            ],
+            "traitements": [
+                "loratadine"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient présentant des plaques rouges et démangeaisons après avoir pris de l'ibuprofène allergique. Pas de douleur. A pris de la loratadine."
+        },
+        "json_valide": true,
+        "temps_s": 8.153357467000205,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p35_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Fièvre légère et mal de gorge",
+            "symptomes": [
+                "mal de gorge",
+                "fièvre légère",
+                "éternuements"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": [
+                "paracétamol"
+            ],
+            "niveau_french": "5"
+        },
+        "prediction": {
+            "motif": "Gorge gênante pour avaler, fièvre et éternuements",
+            "symptomes": [
+                "gêne pour avaler",
+                "fièvre",
+                "éternuements"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": [
+                "paracétamol"
+            ],
+            "niveau_french": "4",
+            "resume": "Institutrice présentant une gêne pour avaler due à une gorge irritée, fièvre et éternuements. Prend du paracétamol. Visite principalement pour obtenir un mot pour l'école."
+        },
+        "json_valide": true,
+        "temps_s": 8.235897806000139,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p41_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Difficulté respiratoire",
+            "symptomes": [
+                "essoufflement au repos",
+                "lèvres bleues",
+                "toux grasse",
+                "douleur thoracique à la toux"
+            ],
+            "douleur": 2,
+            "allergies": [
+                "pénicilline"
+            ],
+            "traitements": [
+                "tiotropium",
+                "furosémide"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": {
+            "motif": "Manque d'air et essoufflement depuis cette nuit",
+            "symptomes": [
+                "essoufflement",
+                "toux grasse",
+                "douleur thoracique pendant la toux"
+            ],
+            "douleur": 2,
+            "allergies": [
+                "pénicilline"
+            ],
+            "traitements": [
+                "tiotropium",
+                "furosémide"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient présentant des symptômes d'essoufflement et de toux grasse depuis cette nuit, allégés par une douleur thoracique de 2/10. Allergique à la pénicilline et sous traitement par tiotropium et furosémide."
+        },
+        "json_valide": true,
+        "temps_s": 10.197190167000372,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p42_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Céphalée inhabituelle",
+            "symptomes": [
+                "mal de tête",
+                "vomissements",
+                "vision double"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": [
+                "lévothyroxine"
+            ],
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Mal de tête persistant et diplopie",
+            "symptomes": [
+                "mal de tête",
+                "vomissement sans nausées",
+                "diplopie"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": [
+                "lévothyroxine"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient présentant un mal de tête persistant depuis 4 jours, plus intense le matin, associé à des vomissements sans nausées et une diplopie. Il prend régulièrement de la lévothyroxine."
+        },
+        "json_valide": true,
+        "temps_s": 8.464188929000557,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p43_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Traumatisme de la hanche",
+            "symptomes": [
+                "douleur à la hanche",
+                "difficulté à marcher",
+                "hématome de la cuisse"
+            ],
+            "douleur": 6,
+            "allergies": [],
+            "traitements": [
+                "périndopril",
+                "calcium"
+            ],
+            "niveau_french": "3B"
+        },
+        "prediction": {
+            "motif": "Douleur à la hanche après chute",
+            "symptomes": [
+                "douleur à la hanche",
+                "difficulté à marcher",
+                "gros bleu sur la cuisse"
+            ],
+            "douleur": 6,
+            "allergies": [],
+            "traitements": [
+                "périndopril",
+                "calcium"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient âgé d'une chute à la maison, souffrant de douleur à la hanche (6/10) et difficultés à se déplacer. Observations de bleus. Prise de périndopril et calcium."
+        },
+        "json_valide": true,
+        "temps_s": 8.347357753999859,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p44_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Malaise",
+            "symptomes": [
+                "vertiges",
+                "pâleur",
+                "nausées"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": [],
+            "niveau_french": "4"
+        },
+        "prediction": {
+            "motif": "Syncope pendant l'entraînement de basket",
+            "symptomes": [
+                "tête qui tourne",
+                "nausées"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": [],
+            "niveau_french": "3B",
+            "resume": "Patient présentant des symptômes de syncope pendant l'entraînement de basket, avec des nausées. La douleur est absente. Aucune allergie ou traitement n'est signalé. La situation est urgente mais de priorité inférieure à 3A."
+        },
+        "json_valide": true,
+        "temps_s": 8.585947010999917,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p45_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Rougeur autour de l'ongle",
+            "symptomes": [
+                "rougeur autour de l'ongle",
+                "léger gonflement de l'orteil"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "5"
+        },
+        "prediction": {
+            "motif": "Gros orteil gauche avec rougeur et gonflement",
+            "symptomes": [
+                "rougeur",
+                "gonflement"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": [],
+            "niveau_french": "4",
+            "resume": "Patient présent pour un orteil gauche rouge et gonflé depuis dix jours. Il pense s'être blessé en coupant son ongle trop court avant une randonnée. Pas de douleur mentionnée. Aucun traitement en cours."
+        },
+        "json_valide": true,
+        "temps_s": 7.610411771999679,
+        "erreur": null
+    }
+]

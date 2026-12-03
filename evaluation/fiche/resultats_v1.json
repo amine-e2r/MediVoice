@@ -1,0 +1,707 @@
+[
+    {
+        "scenario_id": "p06_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Difficulté respiratoire",
+            "symptomes": [
+                "essoufflement",
+                "sifflements",
+                "toux"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "aspirine"
+            ],
+            "traitements": [
+                "salbutamol"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": {
+            "motif": "Difficulté à respirer depuis ce matin",
+            "symptomes": [
+                "difficulté à respirer",
+                "sifflement lors de la respiration",
+                "toux fréquente"
+            ],
+            "douleur": null,
+            "allergies": [
+                "aspirine"
+            ],
+            "traitements": [
+                "Ventoline (salbutamol)"
+            ],
+            "niveau_french": "4",
+            "resume": "Patient présentant des difficultés respiratoires depuis ce matin, sifflement, toux fréquente, sans douleur. Allergique à l'aspirine et traité par Ventoline (salbutamol)."
+        },
+        "json_valide": true,
+        "temps_s": 8.823341781999943,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p07_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Douleur abdominale",
+            "symptomes": [
+                "douleur abdominale en haut à droite",
+                "nausées",
+                "fièvre"
+            ],
+            "douleur": 8,
+            "allergies": [],
+            "traitements": [
+                "pilule contraceptive"
+            ],
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Douleur au ventre et fièvre",
+            "symptomes": [
+                "douleur au ventre en haut à droite sous les côtes",
+                "nausées",
+                "fièvre de 38,2°C"
+            ],
+            "douleur": 8,
+            "allergies": [],
+            "traitements": [
+                "pilule"
+            ],
+            "niveau_french": "4",
+            "resume": "Patient présentant une douleur intense au ventre en haut à droite sous les côtes, remontant jusqu'à l'épaule, accompagnée de nausées et de fièvre. La douleur est évaluée à 8/10. Il prend régulièrement de la pilule."
+        },
+        "json_valide": true,
+        "temps_s": 9.001445313999966,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p08_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Douleur thoracique",
+            "symptomes": [
+                "douleur thoracique à l'inspiration",
+                "toux"
+            ],
+            "douleur": 4,
+            "allergies": null,
+            "traitements": [
+                "ibuprofène"
+            ],
+            "niveau_french": "3B"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 7.836182883999982,
+        "erreur": "1 validation error for FicheMedicale\ndouleur\n  Input should be a valid integer [type=int_type, input_value='4/10', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type"
+    },
+    {
+        "scenario_id": "p09_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Plaie de la main",
+            "symptomes": [
+                "plaie de la paume",
+                "saignement"
+            ],
+            "douleur": null,
+            "allergies": [
+                "latex"
+            ],
+            "traitements": null,
+            "niveau_french": "4"
+        },
+        "prediction": {
+            "motif": "Plaie sur la paume de la main gauche après coupure",
+            "symptomes": [
+                "saignement initial",
+                "suintement continu",
+                "plaie large"
+            ],
+            "douleur": null,
+            "allergies": [
+                "latex"
+            ],
+            "traitements": null,
+            "niveau_french": "2",
+            "resume": "Patient présentant une plaie sur la paume de la main gauche après coupure d'huîtres, avec saignement initial et suintement continu. Allergie au latex signalée."
+        },
+        "json_valide": true,
+        "temps_s": 8.01453825600015,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p10_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Lésions de la lèvre",
+            "symptomes": [
+                "vésicules sur la lèvre",
+                "démangeaisons"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "5"
+        },
+        "prediction": {
+            "motif": "Apparition de cloques sur la lèvre supérieure",
+            "symptomes": [
+                "cloques sur la lèvre supérieure",
+                "démangeaisons"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "3A",
+            "resume": "Patient présente des cloques sur la lèvre supérieure, associées à des démangeaisons. Événement similaire l'hiver dernier qui s'est résolu spontanément."
+        },
+        "json_valide": true,
+        "temps_s": 7.24793551200014,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p16_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Douleur thoracique",
+            "symptomes": [
+                "douleur thoracique irradiant dans le bras gauche",
+                "essoufflement",
+                "sueurs froides"
+            ],
+            "douleur": 9,
+            "allergies": [
+                "morphine"
+            ],
+            "traitements": [
+                "aspirine",
+                "atorvastatine"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": {
+            "motif": "Douleur thoracique et essoufflement",
+            "symptomes": [
+                "douleur au milieu de la poitrine",
+                "douleur dans le bras gauche",
+                "essoufflement",
+                "sueurs froides"
+            ],
+            "douleur": 9,
+            "allergies": [
+                "morphine"
+            ],
+            "traitements": [
+                "aspirine",
+                "atorvastatine"
+            ],
+            "niveau_french": "4",
+            "resume": "Patient en vacances souffrant de douleur thoracique intense, descensionnelle et accompagnée d'essoufflement et de sueurs froides. Allergies à la morphine. Traitements quotidiens d'aspirine et atorvastatine."
+        },
+        "json_valide": true,
+        "temps_s": 9.661705169000015,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p17_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Difficulté respiratoire",
+            "symptomes": [
+                "essoufflement",
+                "toux",
+                "respiration sifflante",
+                "douleur aux côtes"
+            ],
+            "douleur": 2,
+            "allergies": null,
+            "traitements": [
+                "salbutamol"
+            ],
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Difficultés respiratoires",
+            "symptomes": [
+                "difficultés à respirer",
+                "sifflement lors de l'expiration",
+                "toux",
+                "essoufflement",
+                "douleur thoracique pendant la toux"
+            ],
+            "douleur": 2,
+            "allergies": null,
+            "traitements": [
+                "inhalateur de salbutamol"
+            ],
+            "niveau_french": "4",
+            "resume": "Patient présentant des difficultés respiratoires, sifflement à expiration, toux, essoufflement et douleur thoracique. Utilise un inhalateur de salbutamol dont l'effet ne persiste que quelques heures."
+        },
+        "json_valide": true,
+        "temps_s": 8.737049028000001,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p18_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Céphalée",
+            "symptomes": [
+                "mal de tête d'un côté",
+                "nausées",
+                "gêne à la lumière"
+            ],
+            "douleur": 7,
+            "allergies": [],
+            "traitements": [
+                "sumatriptan"
+            ],
+            "niveau_french": "3B"
+        },
+        "prediction": {
+            "motif": "Gros mal de tête à droite",
+            "symptomes": [
+                "mal de tête à droite",
+                "nausées",
+                "sensibilité à la lumière"
+            ],
+            "douleur": 7,
+            "allergies": null,
+            "traitements": [
+                "sumatriptan"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient présentant un mal de tête intense à droite, accompagné de nausées et de sensibilité à la lumière. La douleur est évaluée à 7/10. Aucune allergie signalée. Traitement par sumatriptan sans amélioration notable."
+        },
+        "json_valide": true,
+        "temps_s": 7.954240571000128,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p19_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Malaise",
+            "symptomes": [
+                "vertiges",
+                "vision floue passagère"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "noix"
+            ],
+            "traitements": null,
+            "niveau_french": "4"
+        },
+        "prediction": {
+            "motif": "Malaise dans la file d'attente du musée",
+            "symptomes": [
+                "tête qui tourne",
+                "vision floue"
+            ],
+            "douleur": null,
+            "allergies": [
+                "noix"
+            ],
+            "traitements": [],
+            "niveau_french": "3B",
+            "resume": "Patient a eu un malaise dans une file d'attente en raison de la chaleur et de la longue attente. Les symptômes incluent des vertiges et une vision floue qui ont été améliorés après l'administration d'eau et d'un biscuit. L'individu est allergique aux noix."
+        },
+        "json_valide": true,
+        "temps_s": 8.738093361999972,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p20_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Nez bouché et fièvre légère",
+            "symptomes": [
+                "nez bouché",
+                "fièvre légère",
+                "toux"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": [
+                "paracétamol"
+            ],
+            "niveau_french": "5"
+        },
+        "prediction": {
+            "motif": "Consultation pour des symptômes respiratoires et nasaux",
+            "symptomes": [
+                "bouche du nez",
+                "sommeil perturbé",
+                "fièvre légère",
+                "toux"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": [
+                "paracétamol"
+            ],
+            "niveau_french": "3A",
+            "resume": "Patient présentant des symptômes respiratoires et nasaux (bouche du nez, sommeil perturbé, fièvre légère, toux) depuis deux jours. A pris du paracétamol."
+        },
+        "json_valide": true,
+        "temps_s": 8.287077115999864,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p26_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Perte de vision et faiblesse de la jambe",
+            "symptomes": [
+                "perte de vision d'un œil",
+                "faiblesse de la jambe gauche",
+                "trouble de l'équilibre"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "iode"
+            ],
+            "traitements": [
+                "clopidogrel",
+                "ramipril"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": {
+            "motif": "Perte de vision soudaine et perte d'équilibre",
+            "symptomes": [
+                "perte de vision soudaine de l'œil droit",
+                "perte d'équilibre",
+                "paralysie partielle de la jambe gauche"
+            ],
+            "douleur": null,
+            "allergies": [
+                "iode"
+            ],
+            "traitements": [
+                "clopidogrel",
+                "ramipril"
+            ],
+            "niveau_french": "4",
+            "resume": "Patient présentant une perte de vision soudaine de l'œil droit et une perte d'équilibre accompagnée de paralysie partielle de la jambe gauche. Allergies à l'iode. Traitements quotidiens par clopidogrel et ramipril."
+        },
+        "json_valide": true,
+        "temps_s": 9.648267669999996,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p27_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Malaise",
+            "symptomes": [
+                "sueurs",
+                "tremblements",
+                "confusion passagère"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": [
+                "insuline"
+            ],
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Troubles de conscience et hypoglycémie",
+            "symptomes": [
+                "tremblements",
+                "sueurs",
+                "troubles de conscience"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": [
+                "insuline"
+            ],
+            "niveau_french": "3B",
+            "resume": "La patiente a subi des troubles de conscience accompagnés de tremblements et de sueurs. Elle a également eu des conversations incohérentes. Elle prend de l'insuline mais n'a pas déjeuné aujourd'hui."
+        },
+        "json_valide": true,
+        "temps_s": 8.111595495000074,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p28_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Douleurs abdominales et diarrhée",
+            "symptomes": [
+                "crampes abdominales",
+                "diarrhée",
+                "vomissements"
+            ],
+            "douleur": 5,
+            "allergies": [
+                "amoxicilline"
+            ],
+            "traitements": [],
+            "niveau_french": "3B"
+        },
+        "prediction": {
+            "motif": "Diarrhée et crampes abdominales après consommation de fruits de mer",
+            "symptomes": [
+                "crampes au ventre",
+                "diarrhée",
+                "vomissements"
+            ],
+            "douleur": 5,
+            "allergies": [
+                "amoxicilline"
+            ],
+            "traitements": [],
+            "niveau_french": "3B",
+            "resume": "Patient présentant des crampes au ventre, diarrhée et vomissements après consommation de fruits de mer. Allergique à l'amoxicilline."
+        },
+        "json_valide": true,
+        "temps_s": 7.115954384999895,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p29_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Troubles urinaires",
+            "symptomes": [
+                "envies fréquentes d'uriner",
+                "urines troubles",
+                "brûlures en urinant"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": null,
+            "niveau_french": "4"
+        },
+        "prediction": {
+            "motif": "Frequentation des toilettes et urines troubles",
+            "symptomes": [
+                "uriner fréquemment",
+                "urines troubles",
+                "brûlure pendant les urines"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": null,
+            "niveau_french": "3A",
+            "resume": "Patient présentant une fréquentation excessive des toilettes, urines troubles et brûlure pendant les urines depuis lundi. Pas de fièvre et aucune allergie déclarée."
+        },
+        "json_valide": true,
+        "temps_s": 7.441781851000087,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p30_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Boutons sur les jambes",
+            "symptomes": [
+                "boutons rouges sur les jambes",
+                "démangeaisons"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "5"
+        },
+        "prediction": {
+            "motif": "Apparition de boutons rouges sur les jambes après un séjour camping",
+            "symptomes": [
+                "boutons rouges sur les jambes",
+                "démangeaisons intense"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "3A",
+            "resume": "Patient présentant des boutons rouges et des démangeaisons sur les jambes après un séjour camping, suspectant une piqûre de moustique."
+        },
+        "json_valide": true,
+        "temps_s": 7.048744941999985,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p36_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Gonflement de la langue et gêne respiratoire",
+            "symptomes": [
+                "gonflement douloureux de la langue",
+                "gêne respiratoire",
+                "vomissements",
+                "urticaire"
+            ],
+            "douleur": 3,
+            "allergies": [
+                "arachides"
+            ],
+            "traitements": [
+                "adrénaline"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": {
+            "motif": "Réaction allergique à des arachides après consommation d'une glace",
+            "symptomes": [
+                "gonflement de la langue",
+                "difficulté à respirer",
+                "vomissements",
+                "urticaire",
+                "douleur à la langue (3/10)"
+            ],
+            "douleur": 3,
+            "allergies": [
+                "arachides"
+            ],
+            "traitements": [
+                "adrénaline auto-injectable"
+            ],
+            "niveau_french": "4",
+            "resume": "Patient présentant une réaction allergique sévère à des arachides après consommation d'une glace, avec difficultés respiratoires, urticaire et douleur à la langue."
+        },
+        "json_valide": true,
+        "temps_s": 8.847636447000014,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p37_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Douleur thoracique",
+            "symptomes": [
+                "douleur thoracique",
+                "palpitations",
+                "essoufflement à l'effort"
+            ],
+            "douleur": 4,
+            "allergies": [],
+            "traitements": null,
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Douleurs thoraciques et essoufflement",
+            "symptomes": [
+                "douleur à la poitrine",
+                "essoufflement à l'effort",
+                "palpitations au lit"
+            ],
+            "douleur": 4,
+            "allergies": [],
+            "traitements": [],
+            "niveau_french": "3B",
+            "resume": "Patient présentant des douleurs thoraciques intermittentes, essoufflement à l'effort et palpitations nocturnes. Pas d'allergies déclarées."
+        },
+        "json_valide": true,
+        "temps_s": 7.4666437780001615,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p38_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Fièvre et douleur lombaire",
+            "symptomes": [
+                "fièvre",
+                "douleur dans le dos à droite",
+                "brûlures en urinant"
+            ],
+            "douleur": 6,
+            "allergies": [
+                "ciprofloxacine"
+            ],
+            "traitements": [
+                "paracétamol"
+            ],
+            "niveau_french": "3B"
+        },
+        "prediction": {
+            "motif": "Fièvre et douleur dans le dos",
+            "symptomes": [
+                "fièvre",
+                "douleur dans le dos"
+            ],
+            "douleur": 6,
+            "allergies": [
+                "ciprofloxacine"
+            ],
+            "traitements": [
+                "paracétamol"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient présentant une fièvre et une douleur dans le dos, allergique à la ciprofloxacine, prenant du paracétamol."
+        },
+        "json_valide": true,
+        "temps_s": 6.357537380999929,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p39_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Constipation",
+            "symptomes": [
+                "constipation",
+                "ballonnement",
+                "douleur abdominale"
+            ],
+            "douleur": 3,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "4"
+        },
+        "prediction": {
+            "motif": "Manque de défécation depuis cinq jours",
+            "symptomes": [
+                "gonflement du ventre",
+                "maux de ventre degré 3/10"
+            ],
+            "douleur": 3,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "3B",
+            "resume": "Patient présentant un manque de défécation depuis cinq jours, accompagné de gonflement du ventre et de maux de ventre degré 3/10."
+        },
+        "json_valide": true,
+        "temps_s": 7.365892723000115,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p40_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Gêne urinaire",
+            "symptomes": [
+                "levers nocturnes pour uriner",
+                "jet d'urine faible"
+            ],
+            "douleur": 0,
+            "allergies": null,
+            "traitements": [
+                "tamsulosine"
+            ],
+            "niveau_french": "5"
+        },
+        "prediction": {
+            "motif": "Problèmes d'urinatoire",
+            "symptomes": [
+                "Polyurie nocturne"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": [
+                "Tamsulosine"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient présentant des symptômes de polyurie nocturne depuis plusieurs mois, sans douleur, prenant actuellement de la tamsulosine."
+        },
+        "json_valide": true,
+        "temps_s": 5.7274473729999045,
+        "erreur": null
+    }
+]

@@ -1,0 +1,495 @@
+[
+    {
+        "scenario_id": "p06_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Difficulté respiratoire",
+            "symptomes": [
+                "essoufflement",
+                "sifflements",
+                "toux"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "aspirine"
+            ],
+            "traitements": [
+                "salbutamol"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": {
+            "motif": "Difficulté respiratoire",
+            "symptomes": [
+                "essoufflement",
+                "toux fréquente",
+                "respiration sifflante"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "aspirine"
+            ],
+            "traitements": [
+                "salbutamol"
+            ],
+            "niveau_french": "3A",
+            "resume": "Patient consultant pour difficulté respiratoire. Symptômes rapportés : essoufflement, toux fréquente, respiration sifflante."
+        },
+        "json_valide": true,
+        "temps_s": 9.6941371300004,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p07_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Douleur abdominale",
+            "symptomes": [
+                "douleur abdominale en haut à droite",
+                "nausées",
+                "fièvre"
+            ],
+            "douleur": 8,
+            "allergies": [],
+            "traitements": [
+                "pilule contraceptive"
+            ],
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Douleur abdominale",
+            "symptomes": [
+                "douleur au ventre à droite sous les côtes",
+                "nausées",
+                "fièvre"
+            ],
+            "douleur": 8,
+            "allergies": null,
+            "traitements": [
+                "pilule"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient consultant pour douleur abdominale. Symptômes rapportés : douleur au ventre à droite sous les côtes, nausées, fièvre."
+        },
+        "json_valide": true,
+        "temps_s": 10.539270948999729,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p08_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Douleur thoracique",
+            "symptomes": [
+                "douleur thoracique à l'inspiration",
+                "toux"
+            ],
+            "douleur": 4,
+            "allergies": null,
+            "traitements": [
+                "ibuprofène"
+            ],
+            "niveau_french": "3B"
+        },
+        "prediction": {
+            "motif": "Douleur thoracique",
+            "symptomes": [
+                "douleur sur le côté de la poitrine à gauche",
+                "toux persistante"
+            ],
+            "douleur": 4,
+            "allergies": null,
+            "traitements": [
+                "ibuprofène"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient consultant pour douleur thoracique. Symptômes rapportés : douleur sur le côté de la poitrine à gauche, toux persistante."
+        },
+        "json_valide": true,
+        "temps_s": 9.319430358999853,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p09_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Plaie de la main",
+            "symptomes": [
+                "plaie de la paume",
+                "saignement"
+            ],
+            "douleur": null,
+            "allergies": [
+                "latex"
+            ],
+            "traitements": null,
+            "niveau_french": "4"
+        },
+        "prediction": {
+            "motif": "Plaie cutanée",
+            "symptomes": [
+                "plaie sur la paume de la main gauche",
+                "saignement initial",
+                "suintement continu"
+            ],
+            "douleur": null,
+            "allergies": [
+                "latex"
+            ],
+            "traitements": null,
+            "niveau_french": "3B",
+            "resume": "Patient consultant pour plaie cutanée. Symptômes rapportés : plaie sur la paume de la main gauche, saignement initial, suintement continu."
+        },
+        "json_valide": true,
+        "temps_s": 9.052646870999979,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p10_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Lésions de la lèvre",
+            "symptomes": [
+                "vésicules sur la lèvre",
+                "démangeaisons"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "5"
+        },
+        "prediction": {
+            "motif": "Cloques sur la lèvre supérieure",
+            "symptomes": [
+                "démangeaisons",
+                "cloques sur la lèvre supérieure"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "4",
+            "resume": "Patient consultant pour cloques sur la lèvre supérieure. Symptômes rapportés : démangeaisons, cloques sur la lèvre supérieure."
+        },
+        "json_valide": true,
+        "temps_s": 8.797002298999814,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p18_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Céphalée",
+            "symptomes": [
+                "mal de tête d'un côté",
+                "nausées",
+                "gêne à la lumière"
+            ],
+            "douleur": 7,
+            "allergies": [],
+            "traitements": [
+                "sumatriptan"
+            ],
+            "niveau_french": "3B"
+        },
+        "prediction": {
+            "motif": "Mal de tête",
+            "symptomes": [
+                "douleur à droite de la tête",
+                "nausées",
+                "sensibilité à la lumière"
+            ],
+            "douleur": 7,
+            "allergies": null,
+            "traitements": [
+                "sumatriptan"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient consultant pour mal de tête. Symptômes rapportés : douleur à droite de la tête, nausées, sensibilité à la lumière."
+        },
+        "json_valide": true,
+        "temps_s": 9.85248852199993,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p20_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Nez bouché et fièvre légère",
+            "symptomes": [
+                "nez bouché",
+                "fièvre légère",
+                "toux"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": [
+                "paracétamol"
+            ],
+            "niveau_french": "5"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 9.685434243000145,
+        "erreur": "2 validation errors for FicheMedicale\nsymptomes\n  Field required [type=missing, input_value={'motif': 'Rhume', 'sympt...ièvre légère, toux.'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nsymptômes\n  Extra inputs are not permitted [type=extra_forbidden, input_value=['nez bouché', 'sommeil ...èvre légère', 'toux'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden"
+    },
+    {
+        "scenario_id": "p26_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Perte de vision et faiblesse de la jambe",
+            "symptomes": [
+                "perte de vision d'un œil",
+                "faiblesse de la jambe gauche",
+                "trouble de l'équilibre"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "iode"
+            ],
+            "traitements": [
+                "clopidogrel",
+                "ramipril"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": {
+            "motif": "Perte de vision et perte d'équilibre",
+            "symptomes": [
+                "perte de vision dans l'œil droit",
+                "perte d'équilibre"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "iode"
+            ],
+            "traitements": [
+                "clopidogrel",
+                "ramipril"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient consultant pour perte de vision et perte d'équilibre. Symptômes rapportés : perte de vision dans l'œil droit, perte d'équilibre."
+        },
+        "json_valide": true,
+        "temps_s": 11.228275361000215,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p27_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Malaise",
+            "symptomes": [
+                "sueurs",
+                "tremblements",
+                "confusion passagère"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": [
+                "insuline"
+            ],
+            "niveau_french": "3A"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 8.119315153000116,
+        "erreur": "2 validation errors for FicheMedicale\nsymptomes\n  Field required [type=missing, input_value={'motif': 'Troubles de co...te, confusion mentale.'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nsymptômes\n  Extra inputs are not permitted [type=extra_forbidden, input_value=['tremblements', 'sueur a...e', 'confusion mentale'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden"
+    },
+    {
+        "scenario_id": "p28_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Douleurs abdominales et diarrhée",
+            "symptomes": [
+                "crampes abdominales",
+                "diarrhée",
+                "vomissements"
+            ],
+            "douleur": 5,
+            "allergies": [
+                "amoxicilline"
+            ],
+            "traitements": [],
+            "niveau_french": "3B"
+        },
+        "prediction": {
+            "motif": "Diarrhée et crampes abdominales",
+            "symptomes": [
+                "crampes abdominales",
+                "diarrhée",
+                "vomissements"
+            ],
+            "douleur": 5,
+            "allergies": [
+                "amoxicilline"
+            ],
+            "traitements": null,
+            "niveau_french": "3B",
+            "resume": "Patient consultant pour diarrhée et crampes abdominales. Symptômes rapportés : crampes abdominales, diarrhée, vomissements."
+        },
+        "json_valide": true,
+        "temps_s": 9.604426685000362,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p29_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Troubles urinaires",
+            "symptomes": [
+                "envies fréquentes d'uriner",
+                "urines troubles",
+                "brûlures en urinant"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": null,
+            "niveau_french": "4"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 8.906963411000106,
+        "erreur": "2 validation errors for FicheMedicale\nsymptomes\n  Field required [type=missing, input_value={'motif': 'Problèmes uri...urie, urines troubles.'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nsymptômes\n  Extra inputs are not permitted [type=extra_forbidden, input_value=['fréquence urinaire acc...es)', 'urines troubles'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden"
+    },
+    {
+        "scenario_id": "p36_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Gonflement de la langue et gêne respiratoire",
+            "symptomes": [
+                "gonflement douloureux de la langue",
+                "gêne respiratoire",
+                "vomissements",
+                "urticaire"
+            ],
+            "douleur": 3,
+            "allergies": [
+                "arachides"
+            ],
+            "traitements": [
+                "adrénaline"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": {
+            "motif": "Réaction allergique",
+            "symptomes": [
+                "gonflement de la langue",
+                "difficulté à respirer",
+                "vomissements",
+                "urticaire",
+                "douleur à la langue"
+            ],
+            "douleur": 3,
+            "allergies": [
+                "arachides"
+            ],
+            "traitements": [
+                "adrénaline"
+            ],
+            "niveau_french": "2",
+            "resume": "Patient consultant pour réaction allergique. Symptômes rapportés : gonflement de la langue, difficultés à respirer, vomissements, urticaire, douleur à la langue."
+        },
+        "json_valide": true,
+        "temps_s": 10.149686627999927,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p37_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Douleur thoracique",
+            "symptomes": [
+                "douleur thoracique",
+                "palpitations",
+                "essoufflement à l'effort"
+            ],
+            "douleur": 4,
+            "allergies": [],
+            "traitements": null,
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Douleur thoracique",
+            "symptomes": [
+                "douleur thoracique lors de la marche rapide ou la montée de la colline",
+                "essoufflement à l'effort",
+                "palpitations au lit"
+            ],
+            "douleur": 4,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "3B",
+            "resume": "Patient consultant pour douleur thoracique. Symptômes rapportés : douleur thoracique lors de la marche rapide ou la montée de la colline, essoufflement à l'effort, palpitations au lit."
+        },
+        "json_valide": true,
+        "temps_s": 10.449847631000011,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p39_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Constipation",
+            "symptomes": [
+                "constipation",
+                "ballonnement",
+                "douleur abdominale"
+            ],
+            "douleur": 3,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "4"
+        },
+        "prediction": {
+            "motif": "Constipation et douleur abdominale",
+            "symptomes": [
+                "absence de défécation depuis cinq jours",
+                "gonflement du ventre",
+                "douleur abdominale légère (trois sur dix)"
+            ],
+            "douleur": 3,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "3B",
+            "resume": "Patient consultant pour constipation et douleur abdominale. Symptômes rapportés : absence de défécation depuis cinq jours, gonflement du ventre, douleur abdominale légère."
+        },
+        "json_valide": true,
+        "temps_s": 10.135387184000137,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p40_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Gêne urinaire",
+            "symptomes": [
+                "levers nocturnes pour uriner",
+                "jet d'urine faible"
+            ],
+            "douleur": 0,
+            "allergies": null,
+            "traitements": [
+                "tamsulosine"
+            ],
+            "niveau_french": "5"
+        },
+        "prediction": {
+            "motif": "Polyurie nocturne",
+            "symptomes": [
+                "polyurie nocturne",
+                "jet d'urine faible"
+            ],
+            "douleur": 0,
+            "allergies": null,
+            "traitements": [
+                "tamsulosine"
+            ],
+            "niveau_french": "4",
+            "resume": "Patient consultant pour polyurie nocturne. Symptômes rapportés : polyurie nocturne, jet d'urine faible."
+        },
+        "json_valide": true,
+        "temps_s": 8.985395807000259,
+        "erreur": null
+    }
+]

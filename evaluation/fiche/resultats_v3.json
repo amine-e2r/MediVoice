@@ -1,0 +1,384 @@
+[
+    {
+        "scenario_id": "p06_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Difficulté respiratoire",
+            "symptomes": [
+                "essoufflement",
+                "sifflements",
+                "toux"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "aspirine"
+            ],
+            "traitements": [
+                "salbutamol"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": {
+            "motif": "Difficulté respiratoire",
+            "symptomes": [
+                "essoufflement",
+                "toux",
+                "respiration sifflante"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "aspirine"
+            ],
+            "traitements": [
+                "salbutamol"
+            ],
+            "niveau_french": "3A",
+            "resume": "Patient présentant une difficulté respiratoire depuis ce matin, essoufflement, toux et respiration sifflante. Pas de douleur. Allergique à l'aspirine. Utilise du salbutamol."
+        },
+        "json_valide": true,
+        "temps_s": 11.190859752999813,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p07_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Douleur abdominale",
+            "symptomes": [
+                "douleur abdominale en haut à droite",
+                "nausées",
+                "fièvre"
+            ],
+            "douleur": 8,
+            "allergies": [],
+            "traitements": [
+                "pilule contraceptive"
+            ],
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Douleur abdominale",
+            "symptomes": [
+                "douleur au ventre à droite sous les côtes",
+                "nausées",
+                "fièvre"
+            ],
+            "douleur": 8,
+            "allergies": [],
+            "traitements": [
+                "pilule"
+            ],
+            "niveau_french": "3B",
+            "resume": "Patient présentant une douleur abdominale intense à droite sous les côtes, remontant jusqu'à l'épaule, accompagnée de nausées et de fièvre. La douleur est évaluée à huit sur dix."
+        },
+        "json_valide": true,
+        "temps_s": 10.557822545999898,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p08_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Douleur thoracique",
+            "symptomes": [
+                "douleur thoracique à l'inspiration",
+                "toux"
+            ],
+            "douleur": 4,
+            "allergies": null,
+            "traitements": [
+                "ibuprofène"
+            ],
+            "niveau_french": "3B"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 9.016573645000108,
+        "erreur": "1 validation error for FicheMedicale\nresume\n  Field required [type=missing, input_value={'motif': 'Douleur thorac..., 'niveau_french': '3B'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    },
+    {
+        "scenario_id": "p09_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Plaie de la main",
+            "symptomes": [
+                "plaie de la paume",
+                "saignement"
+            ],
+            "douleur": null,
+            "allergies": [
+                "latex"
+            ],
+            "traitements": null,
+            "niveau_french": "4"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 8.089117262000173,
+        "erreur": "1 validation error for FicheMedicale\nresume\n  Field required [type=missing, input_value={'motif': 'Coup sur la ma..., 'niveau_french': '3B'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    },
+    {
+        "scenario_id": "p10_fr",
+        "gold": {
+            "langue": "fr",
+            "motif": "Lésions de la lèvre",
+            "symptomes": [
+                "vésicules sur la lèvre",
+                "démangeaisons"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "5"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 6.651909851000028,
+        "erreur": "1 validation error for FicheMedicale\nresume\n  Field required [type=missing, input_value={'motif': 'Cloques sur la...e, 'niveau_french': '5'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    },
+    {
+        "scenario_id": "p18_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Céphalée",
+            "symptomes": [
+                "mal de tête d'un côté",
+                "nausées",
+                "gêne à la lumière"
+            ],
+            "douleur": 7,
+            "allergies": [],
+            "traitements": [
+                "sumatriptan"
+            ],
+            "niveau_french": "3B"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 6.749234139000009,
+        "erreur": "1 validation error for FicheMedicale\nresume\n  Field required [type=missing, input_value={'motif': 'Douleur à la ..., 'niveau_french': '3B'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    },
+    {
+        "scenario_id": "p20_en",
+        "gold": {
+            "langue": "en",
+            "motif": "Nez bouché et fièvre légère",
+            "symptomes": [
+                "nez bouché",
+                "fièvre légère",
+                "toux"
+            ],
+            "douleur": null,
+            "allergies": null,
+            "traitements": [
+                "paracétamol"
+            ],
+            "niveau_french": "5"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 6.848971879000146,
+        "erreur": "1 validation error for FicheMedicale\nresume\n  Field required [type=missing, input_value={'motif': 'Rhume', 'sympt...], 'niveau_french': '4'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    },
+    {
+        "scenario_id": "p26_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Perte de vision et faiblesse de la jambe",
+            "symptomes": [
+                "perte de vision d'un œil",
+                "faiblesse de la jambe gauche",
+                "trouble de l'équilibre"
+            ],
+            "douleur": 0,
+            "allergies": [
+                "iode"
+            ],
+            "traitements": [
+                "clopidogrel",
+                "ramipril"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 7.499143861999983,
+        "erreur": "1 validation error for FicheMedicale\nresume\n  Field required [type=missing, input_value={'motif': \"Perte de visio...], 'niveau_french': '2'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    },
+    {
+        "scenario_id": "p27_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Malaise",
+            "symptomes": [
+                "sueurs",
+                "tremblements",
+                "confusion passagère"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": [
+                "insuline"
+            ],
+            "niveau_french": "3A"
+        },
+        "prediction": {
+            "motif": "Troubles de conscience",
+            "symptomes": [
+                "tremblements",
+                "sueurs froides",
+                "confusion mentale"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": [
+                "insuline"
+            ],
+            "niveau_french": "3B",
+            "resume": "La patiente a expérimenté des troubles de conscience, des tremblements, des sueurs froides et de la confusion mentale qui ont duré environ un quart d'heure. Elle n'a pas d'allergies et utilise de l'insuline, mais n'a pas déjeuné."
+        },
+        "json_valide": true,
+        "temps_s": 9.922817990000112,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p28_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Douleurs abdominales et diarrhée",
+            "symptomes": [
+                "crampes abdominales",
+                "diarrhée",
+                "vomissements"
+            ],
+            "douleur": 5,
+            "allergies": [
+                "amoxicilline"
+            ],
+            "traitements": [],
+            "niveau_french": "3B"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 7.352227109999831,
+        "erreur": "1 validation error for FicheMedicale\nresume\n  Field required [type=missing, input_value={'motif': 'Diarrhée et c..., 'niveau_french': '3B'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    },
+    {
+        "scenario_id": "p29_es",
+        "gold": {
+            "langue": "es",
+            "motif": "Troubles urinaires",
+            "symptomes": [
+                "envies fréquentes d'uriner",
+                "urines troubles",
+                "brûlures en urinant"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": null,
+            "niveau_french": "4"
+        },
+        "prediction": {
+            "motif": "Dysurie et urines troubles",
+            "symptomes": [
+                "dysurie",
+                "urines troubles",
+                "brûlures pendant les urines"
+            ],
+            "douleur": null,
+            "allergies": [],
+            "traitements": null,
+            "niveau_french": "4",
+            "resume": "Patient présentant des dysurie, des urines troubles et des brûlures pendant les urines depuis lundi. Pas de fièvre et pas d'allergies connues."
+        },
+        "json_valide": true,
+        "temps_s": 9.465672697999935,
+        "erreur": null
+    },
+    {
+        "scenario_id": "p36_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Gonflement de la langue et gêne respiratoire",
+            "symptomes": [
+                "gonflement douloureux de la langue",
+                "gêne respiratoire",
+                "vomissements",
+                "urticaire"
+            ],
+            "douleur": 3,
+            "allergies": [
+                "arachides"
+            ],
+            "traitements": [
+                "adrénaline"
+            ],
+            "niveau_french": "2"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 7.876274615000057,
+        "erreur": "1 validation error for FicheMedicale\nresume\n  Field required [type=missing, input_value={'motif': 'Réaction alle...], 'niveau_french': '2'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    },
+    {
+        "scenario_id": "p37_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Douleur thoracique",
+            "symptomes": [
+                "douleur thoracique",
+                "palpitations",
+                "essoufflement à l'effort"
+            ],
+            "douleur": 4,
+            "allergies": [],
+            "traitements": null,
+            "niveau_french": "3A"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 7.119997600000033,
+        "erreur": "1 validation error for FicheMedicale\nresume\n  Field required [type=missing, input_value={'motif': 'Douleur thorac..., 'niveau_french': '3B'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    },
+    {
+        "scenario_id": "p39_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Constipation",
+            "symptomes": [
+                "constipation",
+                "ballonnement",
+                "douleur abdominale"
+            ],
+            "douleur": 3,
+            "allergies": null,
+            "traitements": null,
+            "niveau_french": "4"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 7.003560374000017,
+        "erreur": "1 validation error for FicheMedicale\nresume\n  Field required [type=missing, input_value={'motif': 'Constipation e...e, 'niveau_french': '4'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    },
+    {
+        "scenario_id": "p40_it",
+        "gold": {
+            "langue": "it",
+            "motif": "Gêne urinaire",
+            "symptomes": [
+                "levers nocturnes pour uriner",
+                "jet d'urine faible"
+            ],
+            "douleur": 0,
+            "allergies": null,
+            "traitements": [
+                "tamsulosine"
+            ],
+            "niveau_french": "5"
+        },
+        "prediction": null,
+        "json_valide": false,
+        "temps_s": 6.959989066999697,
+        "erreur": "1 validation error for FicheMedicale\nresume\n  Field required [type=missing, input_value={'motif': 'Polyurie noctu...], 'niveau_french': '4'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    }
+]
