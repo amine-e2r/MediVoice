@@ -22,6 +22,9 @@ Pillow>=10.0
 pydantic>=2.6             # schema validation of the generated JSON
 outlines>=0.1             # optional: constrained JSON generation
 
+# PDF export
+reportlab>=4.0            # printable triage sheet
+
 # Evaluation
 jiwer>=3.0                # WER (word error rate) for ASR
 sacrebleu>=2.4            # BLEU / chrF for translation

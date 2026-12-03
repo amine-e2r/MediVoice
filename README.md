@@ -27,11 +27,11 @@ Rendu : **4 décembre 2026**. Contexte : [rapport.tex](rapport.tex).
 - [x] Fixer les formats JSON échangés entre les modules ([pipeline_one_patient.ipynb](pipeline_one_patient.ipynb))
 - [ ] **ASR** (Whisper) : audio → texte + langue
 - [ ] **Traduction** (NLLB) : texte + langue → transcription en français
-- [ ] **Identité** (Qwen2.5-VL) : photo → nom, prénom, date de naissance (âge déduit par le programme)
+- [x] **Identité** (Qwen2.5-VL) : photo → nom, prénom, date de naissance (âge déduit par le programme) -> peut être améliorer pour les russes notamment
 - [ ] **Fiche médicale** (LLM) : transcription en français + âge → motif, symptômes, douleur, allergies, traitements, niveau FRENCH, résumé
 - [ ] **Fiche finale** (programme) : fiche médicale + identité + langue → fiche JSON
 - [ ] Assembler le tout et faire la démo Gradio
-
+- [x] **Export PDF** — fiche A4 générée depuis **FicheFinale**
 ## 4. Évaluation
 
 - [ ] ASR : WER, voix synthétiques contre naturelles
