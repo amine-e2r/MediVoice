@@ -286,7 +286,7 @@ NLLB étant conçu pour traduire une phrase à la fois, la transcription est dé
 
 \subsection{Lecture de la pièce d'identité : Qwen2.5-VL}
 
-Un modèle vision-langage (VLM) reçoit une image et une consigne, et répond par du texte. Contrairement à un OCR classique, qui renvoie du texte brut, il peut \textbf{associer chaque valeur à son champ} (nom, date de naissance, date d'expiration) sans règle écrite pour chacun des dix types de documents, et répondre directement en JSON.
+Un modèle vision-langage (VLM) reçoit une image et une consigne. Il repère les libellés de la pièce et associe chaque valeur au champ correspondant. Le module attend trois champs en JSON : nom, prénom et date de naissance. Le test intégré utilise le prompt de référence en français. L'évaluation du module compare cette référence à trois variantes, dont une consigne anglaise qui explicite les libellés des dix types de pièces (section~\ref{sec:eval-identite}).
 
 Qwen2.5-VL~\cite{qwen25vl} a été retenu pour ses capacités de lecture de documents et de sortie structurée. Sa version 3B obtient 93,9 sur DocVQA, contre 91,6 pour InternVL2.5-4B~\cite{qwenvlcard}, et tient sur un T4. Une alternative plus récente, Qwen3-VL-4B, a une licence plus permissive (Apache 2.0) et annonce une reconnaissance de texte étendue à 32 langues. Elle constitue la première alternative à tester si les résultats sont insuffisants.
 
@@ -360,9 +360,59 @@ Le test médical historique a été réalisé sur 24 scénarios distincts après
 
 Le F1 compare les libellés de symptômes après une normalisation simple. Il peut pénaliser des synonymes tels que \og vision double \fg{} et \og diplopie \fg{}. Certains symptômes sont aussi réellement omis. Les quatre scénarios synthétiques de niveau 2 ont été sous-triés et les sorties se concentrent sur les niveaux 3B et 4. Le format est robuste sur ce test, mais l'urgence prédite reste trop peu fiable pour guider une décision clinique.
 
-\subsection{Identité, traduction et test multimodal}
+\subsection{Extraction d'identité sur les pièces MIDV-2020}
+\label{sec:eval-identite}
 
-Le notebook d'identité prévoit une évaluation indépendante sur 60 documents de validation et 200 documents de test. Les résultats d'identité présentés ici portent sur les huit documents du test multimodal.
+Les quatre prompts ont été comparés sur les mêmes 60 pièces de validation (six par type) avec la même révision de Qwen2.5-VL-3B-Instruct. L'inférence sur Tesla T4 utilise la précision FP16, sans échantillonnage, avec un budget de 1\,003\,520 pixels et un maximum de 128 jetons générés. Nous comparons le français de référence, une variante française qui sépare le premier et le second nom de famille dans le JSON, un prompt anglais général et ce même prompt anglais avec des règles par type. Les champs du prompt français à noms séparés sont ramenés au format commun avant la comparaison. Une identité complète est correcte lorsque les trois champs correspondent aux annotations.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lrrrr}
+    \hline
+    Mesure & \shortstack{Français\\référence} & \shortstack{Français\\noms séparés} & \shortstack{Anglais\\général} & \shortstack{Anglais\\par type} \\
+    \hline
+    Sorties acceptées par le schéma & 55 & 55 & 49 & 6 \\
+    Nom exact & 27 & 31 & 30 & 2 \\
+    Prénom exact & 33 & 30 & 33 & 2 \\
+    Date de naissance exacte & 55 & 31 & 49 & 6 \\
+    Identité complète exacte & 25 & 7 & 28 & 2 \\
+    \hline
+  \end{tabular}
+  \caption{Résultats avec les parseurs du premier essai, en effectifs sur 60 pièces de validation.}
+  \label{tab:prompts-identite-brut}
+\end{table}
+
+La variante française à noms séparés renvoie 24 dates nulles pour des pièces dont la date était exacte avec la référence. Le prompt anglais par type produit 49 objets JSON dont la date de naissance, correcte mais recopiée dans le format imprimé, est rejetée par le schéma ISO. Nous avons rejoué les sorties enregistrées en convertissant les dates complètes reconnues vers le format ISO. La conversion ne complète pas une date partielle. Pour mesurer la sensibilité à la transcription, nous calculons aussi un score qui tolère les écarts de diacritiques latins dans les noms. La casse, l'ordre des composantes et les lettres cyrilliques restent évalués strictement.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lrrrr}
+    \hline
+    Mesure & \shortstack{Français\\référence} & \shortstack{Français\\noms séparés} & \shortstack{Anglais\\général} & \shortstack{Anglais\\par type} \\
+    \hline
+    Sorties acceptées par le schéma & 55 & 55 & 54 & 55 \\
+    Nom (strict / accents tolérés) & 27 / 35 & 31 / 36 & 33 / 39 & 38 / 44 \\
+    Prénom (strict / accents tolérés) & 33 / 34 & 30 / 32 & 36 / 38 & 40 / 42 \\
+    Date de naissance exacte & 55 & 31 & 54 & 55 \\
+    Identité complète (stricte) & 25 & 7 & 30 & 34 \\
+    Identité complète (accents tolérés) & 33 & 14 & 37 & 42 \\
+    \hline
+  \end{tabular}
+  \caption{Rejeu après conversion des dates complètes en ISO, en effectifs sur les mêmes 60 pièces.}
+  \label{tab:prompts-identite-iso}
+\end{table}
+
+Après conversion, l'anglais par type obtient 34/60 identités exactes, contre 25/60 pour la référence. Avec la même tolérance aux accents, les scores atteignent respectivement 42/60 (70\,\%) et 33/60 (55\,\%). Les deux prompts anglais passent de 2/6 à 5/6 sur les passeports grecs en comparaison stricte. Les cartes espagnoles restent à 3/6 : les règles corrigent une inversion de noms, tandis que des écarts de casse et d'accent subsistent. Le prompt par type récupère un passeport russe sur six, avec le prénom en cyrillique et sans patronyme, après conversion de la date.
+
+Sur les six passeports russes, un essai séparé du prompt français avec un budget visuel plus élevé donne une identité exacte contre zéro à la résolution de référence. Les boucles d'exclamations persistent sur quatre pièces dans chaque configuration. Dans la comparaison principale, les mêmes cinq pièces (quatre russes et une lettone) produisent une suite d'exclamations avec chacun des quatre prompts.
+
+Le prompt anglais par type associé à la conversion des dates est le candidat au test final. La mesure sur les 200 pièces du split test reste à réaliser.
+
+\subsection{Traduction et test multimodal}
+
+Le test intégré compare le prompt français de référence et le prompt anglais par type avec conversion des dates. Avec le prompt anglais, les sorties des premières étapes ont été sauvegardées puis le module médical a été relancé à partir de ces sorties. Les mesures globales de temps et de mémoire proviennent de l'exécution initiale.
 
 Le script multimodal utilise huit audios du test, soit deux par langue, issus de huit patients distincts. Il apparie chacun à une pièce fictive de même sexe, provenant du split test et d'un type distinct. Il vérifie le JSON, la langue, les champs d'identité et les champs médicaux. Il mesure le WER simple, BLEU et chrF sur les traductions étrangères comparables, le F1 exact des symptômes et les effectifs de sous-triage, sur-triage et fiches indisponibles. Le temps total comprend les chargements et les libérations. Le pic de VRAM correspond au maximum de mémoire allouée par PyTorch.
 
@@ -370,7 +420,26 @@ Deux conditions de contrôle permettent d'étudier l'effet des entrées du LLM. 
 
 \paragraph{Résultats sur Colab.} Les huit langues sont détectées correctement. Le WER simple de Whisper est de 3,59\,\%. Sur les six audios étrangers, la traduction après Whisper obtient 35,05 BLEU et 62,69 chrF, contre 51,08 BLEU et 70,28 chrF lorsque NLLB reçoit le texte source de référence. Les deux scores diminuent lorsque NLLB reçoit une transcription automatique sur ce petit échantillon.
 
-L'identité est entièrement exacte sur 3 documents sur 8. Le nom et le prénom sont exacts pour 3 documents chacun. Trois autres réponses lisibles ne diffèrent de la référence que par la casse des noms. La date de naissance et l'âge sont corrects pour les six pièces ayant produit un JSON valide. Qwen-VL a renvoyé un JSON invalide pour les deux autres pièces, un passeport letton et un document russe.
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lcc}
+    \hline
+    Mesure & Français de référence & Anglais par type \\
+    \hline
+    Identités lisibles & 6/8 & 6/8 \\
+    Nom exact & 3/8 & 4/8 \\
+    Prénom exact & 3/8 & 4/8 \\
+    Date de naissance exacte & 6/8 & 5/8 \\
+    Âge exact & 6/8 & 6/8 \\
+    Identité complète exacte & 3/8 & 3/8 \\
+    \hline
+  \end{tabular}
+  \caption{Extraction d'identité sur les huit paires audio--pièce du test intégré.}
+  \label{tab:identite-integree}
+\end{table}
+
+Le prompt anglais corrige la casse sur un passeport azerbaïdjanais et inverse le jour et le mois sur une carte albanaise. La tolérance aux diacritiques latins laisse le score d'identité complète à 3/8 pour les deux versions. Les deux erreurs de lecture concernent les mêmes pièces, un passeport letton et un document russe.
 
 \begin{table}[H]
   \centering
@@ -395,16 +464,23 @@ L'identité est entièrement exacte sur 3 documents sur 8. Le nom et le prénom 
   \label{tab:resultats-integres}
 \end{table}
 
+\paragraph{Effet du prompt d'identité sur la fiche.} Les textes transcrits et traduits ainsi que les âges fournis au modèle médical sont identiques dans les deux essais. La reprise avec le prompt anglais reproduit le même contenu médical pour les cinq fiches valides. Les mesures du tableau~\ref{tab:resultats-integres}, y compris celles des deux contrôles, sont donc les mêmes pour les deux prompts. Les trois mêmes cas restent indisponibles.
+
 Trois des cinq fiches produites sous-trient le cas par rapport à la référence synthétique. Le tableau~\ref{tab:resultats-integres} combine les erreurs de contenu et les échecs de génération. Les contrôles contournent les échecs d'identité, ce qui explique une partie de l'écart de validité. Le F1 exact vaut 0\,\% pour le pipeline. Il compte comme différents des termes proches, par exemple \og gêne respiratoire \fg{} et \og difficulté à respirer \fg{}. Il coexiste avec de véritables omissions, comme la toux dans la fiche de \texttt{p32\_es}. Les variantes de motif subissent la même limite de comparaison textuelle.
 
 \paragraph{Propagation d'une erreur.} Dans \texttt{p33\_es}, la référence mentionne une douleur de 7/10, qui passe à 10 au toucher. La transcription omet la répétition de \og dix \fg{}. La traduction de cette transcription contient \og 7 fois 10 \fg{} et le LLM produit 70. Pydantic rejette cette valeur hors de la plage de douleur de 0 à 10. Quand NLLB reçoit le texte source de référence, les deux valeurs sont présentes et le contrôle médical produit correctement 7. Le troisième échec de fiche s'ajoute donc aux deux erreurs JSON de lecture d'identité.
 
-\paragraph{Temps et mémoire.} Sur Tesla T4, le temps total moyen est de 113,93\,s sur les huit cas, y compris les arrêts anticipés, et de 129,56\,s sur les cinq fiches produites. Les moyennes par module sont de 9,77\,s pour Whisper (8 appels), 13,50\,s pour NLLB (6), 34,47\,s pour Qwen-VL (8) et 76,14\,s pour le modèle médical (6). Le pic de mémoire allouée par PyTorch est de 7,25\,Gio, à l'étape Qwen-VL. Les temps intègrent le chargement à chaque étape et décrivent cette exécution de Colab.
+\paragraph{Temps et mémoire.} Avec le prompt français sur Tesla T4, le temps total moyen est de 113,93\,s sur les huit cas, y compris les arrêts anticipés, et de 129,56\,s sur les cinq fiches produites. Les moyennes par module sont de 9,77\,s pour Whisper (8 appels), 13,50\,s pour NLLB (6), 34,47\,s pour Qwen-VL (8) et 76,14\,s pour le modèle médical (6). Le pic de mémoire allouée par PyTorch est de 7,25\,Gio, à l'étape Qwen-VL. Les temps incluent le chargement des modèles.
 
 \section{Conclusion et perspectives}
 
-MediVoice enchaîne deux modalités d'entrée, assemble une fiche française validée par schéma et propose une démo avec JSON et export PDF. Le test intégré produit cinq fiches validées sur huit cas synthétiques. La comparaison aux textes de référence met en évidence des pertes liées à la transcription et à la traduction, et les contrôles montrent aussi des erreurs propres au LLM médical. Les trois sous-triages parmi les cinq fiches disponibles et les erreurs d'identité confirment les limites du prototype. Les prochaines étapes consistent à signaler explicitement les champs illisibles, à permettre la vérification humaine de la transcription et de la traduction, à examiner des documents photographiés et des voix naturelles consenties, puis à faire relire les références par des soignants. L'usage reste pédagogique.
+MediVoice enchaîne deux modalités d'entrée, assemble une fiche française validée par schéma et propose une démo avec JSON et export PDF. Le test intégré produit cinq fiches validées sur huit cas synthétiques. La comparaison aux textes de référence met en évidence des pertes liées à la transcription et à la traduction, et les contrôles montrent aussi des erreurs propres au LLM médical. Les trois sous-triages parmi les cinq fiches disponibles et les erreurs d'identité confirment les limites du prototype.
 
+Sur les 60 pièces de validation, le prompt anglais par type associé à la conversion des dates passe de 25 à 34 identités complètes exactes par rapport au français de référence. Sur les huit cas intégrés, les deux prompts obtiennent 3/8 identités complètes et produisent le même contenu médical pour les cinq fiches valides. L'évaluation du prompt candidat sur les 200 pièces du test dédié reste à réaliser.
+
+Les prochaines étapes consistent à signaler explicitement les champs illisibles et à permettre la vérification humaine de la transcription et de la traduction. Évaluer des documents photographiés et des voix naturelles consenties, puis faire relire les références par des soignants, permettrait de mieux caractériser les limites d'usage. L'usage reste pédagogique.
+
+\clearpage
 \begin{thebibliography}{99}
 
 \bibitem{french}
