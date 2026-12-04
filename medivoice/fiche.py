@@ -1,13 +1,7 @@
 import json
-import torch
 from pathlib import Path
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
-from transformers import (
-    AutoTokenizer,
-    AutoModelForCausalLM,
-    BitsAndBytesConfig
-)
 
 MODEL_ID = "Qwen/Qwen2.5-7B-Instruct"
 
@@ -29,6 +23,9 @@ tokenizer = None
 
 
 def charger_modele():
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
     global model, tokenizer
 
     if model is not None:
@@ -78,6 +75,8 @@ def construire_messages(transcription_fr, age):
         {"role": "user", "content": user_prompt}
     ]
 def generer_fiche(transcription_fr, age):
+    import torch
+
     model, tokenizer = charger_modele()
 
     messages = construire_messages(transcription_fr, age)
@@ -120,6 +119,8 @@ def generer_fiche(transcription_fr, age):
 
     return fiche.model_dump()
 def liberer_modele():
+    import torch
+
     global model, tokenizer
 
     model = None

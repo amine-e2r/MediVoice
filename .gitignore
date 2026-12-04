@@ -51,3 +51,6 @@ desktop.ini
 
 # --- Résultats expérimentaux ---
 !evaluation/fiche/*.csv
+output/evaluation/
+output/colab/
+output/pdf/fiche_triage_*.pdf

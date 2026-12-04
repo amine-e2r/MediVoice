@@ -1,47 +1,34 @@
-# Medivoice : tâches à faire
+# MediVoice
 
-Audio du patient (dans sa langue) + photo de sa pièce d'identité → **fiche de triage en français**.
+Prototype pédagogique qui transforme un audio et une pièce d'identité fictive en fiche de pré-triage structurée en français. Le niveau FRENCH est expérimental et peut être erroné. Utiliser uniquement des données fictives. MediVoice ne remplace pas un professionnel de santé.
 
-Rendu : **4 décembre 2026**. Contexte : [rapport.tex](rapport.tex).
+![Architecture de MediVoice](img/pipeline.png)
 
-![Schéma du pipeline](img/pipeline.png)
+## Démo sur Colab
 
-## 1. Dataset voix
+1. Placez le dossier `MediVoice` dans `Mon Drive`. Si vous avez l'archive `MediVoice-colab.zip`, extrayez-la pour obtenir ce dossier.
+2. Ouvrez [pipeline_one_patient.ipynb](pipeline_one_patient.ipynb) dans Colab. Sélectionnez **Exécution → Modifier le type d'exécution → GPU T4**.
+3. Lancez les cellules dans l'ordre. La première monte Drive et installe les dépendances. Vérifiez la variable `RACINE` si le projet est ailleurs. Le premier lancement télécharge les poids sur Colab.
+4. Le cas espagnol `p26_es`, associé à la pièce fictive `svk_id/11`, affiche les sorties intermédiaires, le JSON et les temps. La cellule suivante génère le PDF dans `output/pdf/`.
+5. Pour la démo interactive, passez `LANCER_GRADIO` à `True`. La cellule démarre l'interface et génère un lien public temporaire. Fermez-la après la démo. Sur une machine CUDA, `python -m medivoice.app` démarre une interface locale.
 
-- [x] Choisir les langues et écrire les scénarios patients (texte source, français, fiche attendue)
-- [x] **Voix synthétiques** : générer les audios avec un TTS
-  - [ ] Corriger le « punto » lu par XTTS en italien (`p38_it`, `p39_it`), recopier le manifeste dans `splits/` et relancer `test_whisper.ipynb`
-  - [ ] Préciser dans le manifeste que la voix de `p12_fr` bégaie (audio gardé volontairement, cas difficile pour Whisper)
-  - [ ] Écouter et valider les autres audios (en priorité les 10 audios italiens de test et le « non » de `p39_it`)
-- [ ] **Voix naturelles** : enregistrer des volontaires (avec consentement)
-- [x] Séparer val / test
+Les chemins par défaut sont `data/voix_synthetiques/*.wav` et `data/id/images/<type>/<numéro>.jpg`. Les fichiers binaires de données sont ignorés par Git. L'archive de démo fournit le cas de validation et les huit cas de test. Pour lancer les notebooks historiques sur leurs ensembles complets, utilisez les audios XTTS complets et les [templates MIDV-2020](https://l3i-share.univ-lr.fr/MIDV2020/midv2020.html). Les références versionnées sont décrites dans [splits/splits.md](splits/splits.md).
 
-## 2. Dataset carte
+## Pipeline Python
 
-- [x] Demander l'accès à MIDV-2020
-- [x] Sélectionner les images et préparer les annotations en JSON
-- [x] Séparer val / test
+```python
+from medivoice.pipeline import pipeline
 
-## 3. Pipeline
+fiche = pipeline("data/voix_synthetiques/p26_es.wav", "data/id/images/svk_id/11.jpg")
+print(fiche.model_dump_json(indent=2))
+```
 
-- [x] Fixer les formats JSON échangés entre les modules ([pipeline_one_patient.ipynb](pipeline_one_patient.ipynb))
-- [ ] **ASR** (Whisper) : audio → texte + langue
-- [ ] **Traduction** (NLLB) : texte + langue → transcription en français
-- [x] **Identité** (Qwen2.5-VL) : photo → nom, prénom, date de naissance (âge déduit par le programme) -> peut être améliorer pour les russes notamment
-- [ ] **Fiche médicale** (LLM) : transcription en français + âge → motif, symptômes, douleur, allergies, traitements, niveau FRENCH, résumé
-- [ ] **Fiche finale** (programme) : fiche médicale + identité + langue → fiche JSON
-- [ ] Assembler le tout et faire la démo Gradio
-- [x] **Export PDF** — fiche A4 générée depuis **FicheFinale**
-## 4. Évaluation
+Whisper large-v3-turbo détecte la langue et transcrit. NLLB-200 distillé 600M traduit l'anglais, l'espagnol ou l'italien. Le français passe directement. Qwen2.5-VL-3B lit la pièce. Le programme calcule l'âge à la date de référence du 4 décembre 2026. Qwen2.5-7B-Instruct en NF4 utilise le texte français et l'âge pour produire les champs médicaux. Pydantic valide la fiche. Chaque modèle est libéré avant l'étape suivante. Gradio traite une fiche à la fois.
 
-- [ ] ASR : WER, voix synthétiques contre naturelles
-- [ ] Traduction : BLEU, chrF
-- [ ] Identité : exactitude par champ
-- [ ] Fiche : JSON valides, F1 des champs, niveau d'urgence (sous-triage)
-- [ ] Pipeline complet : qualité, temps, VRAM, analyse d'erreurs
+## Évaluation
 
-## 5. Fine-tuning des modèles
+Une fois la démo de validation vérifiée, passez `LANCER_TEST` à `True` dans le notebook. En ligne de commande, `python -m medivoice.evaluation --verifier-donnees` affiche les huit paires et contrôle leur présence. `python -m medivoice.evaluation` exécute ensuite le test sur CUDA. Les options `--audios` et `--identites` permettent de changer les dossiers de données. Le script sauvegarde les observations au fur et à mesure et produit un bilan dans `output/evaluation/`.
 
-- [ ] Choisir les modèles à améliorer d'après l'évaluation
-- [ ] Fine-tuner (LoRA / QLoRA) sur train, régler sur val
-- [ ] Comparer avant / après sur le même test
+Les références sont celles des splits existants. L'échantillon comprend deux audios par langue, huit patients distincts et huit types de pièces. Le test compare la fiche du pipeline, la fiche avec le texte source de référence traduit par NLLB et la fiche avec le texte français de référence. Les mesures couvrent la langue, le WER simple, BLEU et chrF sur les traductions comparables, l'identité, les champs médicaux, le F1 exact des symptômes, le sous-triage et le sur-triage. Les taux s'interprètent avec leurs effectifs. Les temps de bout en bout incluent les chargements, et la première exécution peut inclure des téléchargements de poids. Le pic VRAM est celui de la mémoire allouée par PyTorch.
+
+Les [résultats médicaux historiques](evaluation/fiche/) et les [sorties de Whisper sur validation](test_whisper.ipynb) sont conservés. [test_identite.ipynb](test_identite.ipynb) prévoit l'évaluation dédiée sur 60 documents de validation et 200 de test. Le [rapport PDF](rapport.pdf) expose les résultats disponibles et le protocole de test intégré.

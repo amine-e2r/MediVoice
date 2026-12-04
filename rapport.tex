@@ -15,9 +15,6 @@
 \usetikzlibrary{positioning,arrows.meta,shapes,calc}
 \usepackage[hidelinks]{hyperref}
 
-% Note à retirer avant le rendu
-\newcommand{\todo}[1]{\textcolor{red}{\textbf{TODO :} #1}}
-
 % ---------------------------------------------------------------
 % Page de titre
 % ---------------------------------------------------------------
@@ -25,7 +22,7 @@
   \textbf{Mini-projet Deep Learning - IA générative}\\[0.5em]
   \large{Medivoice}
 }
-\author{Amine Erriadi}
+\author{Amine Erriadi \and Anas El Farsi \and Clovis}
 
 \date{4 décembre 2026}
 
@@ -92,7 +89,7 @@ Par ailleurs, ces images sont numériques, nettes et cadrées sur le document : 
 \subsection{Discours du patient}
 \label{sec:discours}
 
-Enregistrer de vrais patients poserait les mêmes problèmes de confidentialité que les pièces d'identité. Nous construisons donc un jeu de données fictif : des scripts de patients sont d'abord rédigés, puis convertis en voix synthétiques. Quelques enregistrements en voix naturelle complètent l'ensemble.
+Enregistrer de vrais patients poserait les mêmes problèmes de confidentialité que les pièces d'identité. Nous utilisons un jeu de données fictif. Des scripts de patients sont rédigés puis convertis en voix synthétiques.
 
 \paragraph{Composition.} Le jeu couvre quatre langues (français, anglais, espagnol et italien) et 45 patients fictifs. Cinq patients \textit{communs} s'expriment dans les quatre langues, ce qui permet de comparer les langues à contenu médical égal. Quarante patients \textit{uniques}, dix par langue, apportent de la diversité (tableau~\ref{tab:voix}). Les voix synthétiques sont réparties en 20 audios de validation (patients uniques) et 40 de test (20 uniques et 20 communs).
 
@@ -106,7 +103,6 @@ Enregistrer de vrais patients poserait les mêmes problèmes de confidentialité
     Voix synthétiques, 40 patients uniques & 10 & 40 \\
     \textbf{Total des voix synthétiques} & \textbf{15} & \textbf{60} \\
     \hline
-    Voix naturelles, 1 patient commun & 1 & 4 \\
     \hline
   \end{tabular}
   \caption{Composition du jeu de données vocal (nombre d'audios)}
@@ -135,13 +131,11 @@ Enregistrer de vrais patients poserait les mêmes problèmes de confidentialité
   \label{tab:manquantes}
 \end{table}
 
-\paragraph{Rédaction des scripts.} Pour chaque patient, la fiche attendue est écrite en premier et sert de vérité terrain. Le script est ensuite généré à partir de cette fiche avec Claude Opus~5.5 (Anthropic)~\cite{opus55}, qui ne fait pas partie du pipeline évalué. Il compte quatre à cinq phrases, soit environ 80 mots en français, à la première personne et en langage courant. Le modèle a pour consigne de ne rien ajouter au contenu médical de la fiche, de ne pas évoquer les champs \texttt{null} et de ne donner ni nom, ni diagnostic, ni niveau d'urgence. Une traduction française de référence accompagne chaque script en langue étrangère. Scripts, traductions et niveaux d'urgence sont ensuite relus.
+\paragraph{Rédaction des scripts.} La fiche synthétique attendue sert de référence expérimentale pour chaque patient. D'après les métadonnées, le script est ensuite généré avec Claude Opus~5.5, extérieur au pipeline évalué. Il utilise un langage courant, à la première personne. La consigne exclut les ajouts au contenu de la fiche, les champs \texttt{null}, le nom, le diagnostic et le niveau d'urgence dans le discours. Une traduction française de référence accompagne chaque script en langue étrangère. Les annotations médicales n'ont pas fait l'objet d'une validation clinique.
 
-\paragraph{Voix synthétiques.} Les 60 audios sont générés avec XTTS-v2~\cite{xtts}, un modèle de synthèse vocale multilingue, avec les quatre mêmes voix dans toutes les langues (deux femmes et deux hommes). Les voix de validation diffèrent de celles du test. Les audios sont convertis en WAV mono 16\,kHz, puis écoutés un par un. Ceux qui comportent des mots manquants, répétés ou inventés sont régénérés.
+\paragraph{Voix synthétiques.} Les 60 audios sont générés avec XTTS-v2~\cite{xtts} et enregistrés en WAV mono à 16\,kHz. Les quatre voix sont communes aux quatre langues, avec deux voix réservées à la validation et deux autres au test. Quelques artefacts restent présents dans les audios analysés, notamment le mot italien \og punto \fg{} prononcé à la place du signe de ponctuation.
 
-\paragraph{Voix naturelles.} Le script complet d'un même patient commun est lu dans chaque langue par un volontaire, avec son consentement écrit. La transcription de référence est corrigée selon ce qui a réellement été dit. Ces enregistrements servent uniquement au test et sont comparés aux voix synthétiques du même script.
-
-\paragraph{Limites.} Les voix synthétiques sont probablement plus faciles à transcrire que de vraies voix de patients : diction nette, peu d'hésitations, pas de bruit de fond. Avec quatre enregistrements, la comparaison aux voix naturelles reste qualitative. Enfin, les scripts écrits par un modèle de langue peuvent être plus cohérents et moins variés que le discours réel.
+\paragraph{Limites.} Le manifeste ne contient que des voix synthétiques. Leur diction et leur environnement sonore diffèrent de ceux d'une situation réelle. Les scripts produits par un modèle de langue reflètent aussi une diversité limitée de prises de parole.
 
 Le choix des langues est une autre limite importante. Les quatre langues retenues sont européennes, s'écrivent en alphabet latin et appartiennent à la famille indo-européenne ; trois d'entre elles (français, espagnol et italien) sont des langues romanes proches. Ce sont aussi des langues bien représentées dans les données d'entraînement des modèles, dans une industrie technologique encore très centrée sur le monde occidental. Elles constituent donc un cas favorable pour la reconnaissance vocale, la traduction et la synthèse. Nos résultats ne peuvent pas être généralisés aux langues éloignées ou peu dotées en ressources numériques (arabe dialectal, wolof, pachto ou tigrigna, par exemple), alors que leurs locuteurs sont parmi ceux pour qui un tel outil serait le plus utile. Une évaluation sur ces langues serait indispensable avant tout usage réel, sous peine de renforcer une inégalité d'accès aux soins. Ce choix est pragmatique : nous devons pouvoir relire les scripts et contrôler les audios.
 
@@ -202,7 +196,7 @@ Chaque étape produit une structure dont le schéma est vérifié par le program
 \begin{sloppypar}
 Seule la \texttt{FicheFinale} est renvoyée à l'utilisateur. L'étape 1 enchaîne deux modèles, reconnaissance vocale puis traduction, qui restent évaluables séparément. L'étape 4 est une simple concaténation : elle ne modifie aucune valeur. L'âge est calculé à une date de référence fixe (4 décembre 2026), afin que les résultats soient reproductibles. Si la date de naissance est illisible, l'âge vaut \texttt{null} et la fiche est tout de même produite.
 
-\paragraph{État actuel.} Cette structure est mise en œuvre dans le notebook \texttt{pipeline\_one\_patient.ipynb}, qui traite un patient de validation étape par étape. L'audio et la pièce y sont associés de façon fictive, à sexe identique. À ce stade, les quatre modèles y sont remplacés par des fonctions provisoires qui renvoient les réponses de référence, sauf le résumé, qui est un texte provisoire : le notebook valide l'enchaînement et les formats, mais ne mesure aucune performance.
+\paragraph{Intégration.} Le module \texttt{medivoice/pipeline.py} relie les quatre modèles. Le notebook \texttt{pipeline\_one\_patient.ipynb} prépare un cas de validation en associant un audio espagnol et une pièce fictive de même sexe. Il affiche la transcription source, sa traduction, la fiche finale, et produit un PDF. Une interface Gradio expose également la fiche et le JSON.
 
 \end{sloppypar}
 
@@ -248,10 +242,10 @@ depuis la veille au soir (7/10), vomissements et fièvre à 38,5. Allergie
 \end{verbatim}
 \end{small}
 
-Le résumé est coupé ici sur plusieurs lignes pour la lisibilité. L'âge qu'il mentionne est celui transmis au modèle par le programme. Le sexe n'est pas transmis : le modèle ne peut que le déduire du texte, et doit l'omettre en cas de doute. La patiente dit ne prendre aucun médicament, d'où la liste vide. Si elle n'en avait pas parlé, \texttt{traitements} vaudrait \texttt{null}, affiché \og non renseigné \fg{} dans la fiche mise en forme. Le niveau 3A est celui retenu dans notre vérité terrain, sous réserve de la relecture décrite en section~\ref{sec:discours}.
+Le résumé est coupé ici sur plusieurs lignes pour la lisibilité. L'âge qu'il mentionne est celui transmis au modèle par le programme. Le sexe n'est pas transmis. La patiente déclare ne prendre aucun médicament, d'où la liste vide. Si elle n'en avait pas parlé, \texttt{traitements} vaudrait \texttt{null}, affiché \og non renseigné \fg{} dans la fiche. Le niveau 3A correspond à la référence synthétique de cet exemple.
 
 % ===============================================================
-\section{Choix initiaux des modèles}
+\section{Modèles et implémentation}
 \label{sec:modeles}
 % ===============================================================
 
@@ -278,13 +272,13 @@ Le pipeline assemble quatre modèles pré-entraînés, un par tâche. Ils sont c
 
 Whisper~\cite{whisper} est un modèle encodeur-décodeur de type Transformer : l'encodeur traite le spectrogramme de l'audio et le décodeur génère le texte mot à mot. Nous l'avons retenu car il \textbf{détecte la langue et transcrit avec un seul modèle}, ce qui correspond exactement aux deux sorties attendues de ce module, et qu'il couvre nos quatre langues.
 
-La version large-v3-turbo~\cite{whisperturbo} est une version allégée de large-v3, dont le décodeur passe de 32 à 4 couches : elle est beaucoup plus rapide, au prix d'une légère perte de qualité. Nous la comparerons à Whisper small (0,24 milliard de paramètres) pour savoir si un modèle plus léger suffit. Whisper peut aussi traduire directement, mais seulement vers l'anglais, d'où le besoin d'un traducteur.
+La version large-v3-turbo~\cite{whisperturbo} ramène le nombre de couches du décodeur de 32 à 4. Nous la comparons à Whisper small (0,24 milliard de paramètres) sur les audios de validation. Le module rééchantillonne à 16\,kHz et active le mode long de Whisper pour les extraits dépassant 30 secondes.
 
 \textbf{Limites.} Whisper peut produire des mots qui n'ont pas été prononcés ou des répétitions, et ses auteurs déconseillent son emploi dans des contextes de décision à haut risque~\cite{whisperturbo}. Une hallucination pourrait ajouter un symptôme. La transcription d'origine est conservée pour l'évaluation (WER), mais elle ne figure pas dans la fiche finale : le soignant ne peut donc pas y repérer lui-même une telle erreur.
 
 \subsection{Traduction : NLLB-200}
 
-NLLB-200~\cite{nllb} est un modèle encodeur-décodeur spécialisé dans la traduction entre environ 200 langues. Il traduit \textbf{directement vers le français}, sans passer par l'anglais, et un seul modèle suffit pour toutes nos langues sources. Sa couverture permettrait aussi d'étendre plus tard le système à des langues peu dotées. Nous utilisons la version distillée à 0,6 milliard de paramètres, que nous comparerons à celle à 1,3 milliard. Lorsque la langue détectée est le français, cette étape est ignorée.
+NLLB-200~\cite{nllb} est un modèle encodeur-décodeur spécialisé dans la traduction entre environ 200 langues. La version distillée à 600 millions de paramètres traduit directement vers le français en fixant le jeton de langue cible \texttt{fra\_Latn}. Lorsque la langue détectée est le français, la transcription est transmise directement au modèle médical.
 
 NLLB étant conçu pour traduire une phrase à la fois, la transcription est découpée en phrases. L'inconvénient est la perte du contexte entre elles.
 
@@ -302,11 +296,9 @@ Qwen2.5-VL~\cite{qwen25vl} a été retenu pour ses capacités de lecture de docu
 
 Le LLM reçoit le texte français et l'âge, et produit la fiche médicale (étape~3 du tableau~\ref{tab:etapes}). Qwen2.5-7B-Instruct~\cite{qwen25} a été retenu parce qu'il prend en charge le français, que ses auteurs mettent en avant la \textbf{génération de sorties structurées, en particulier en JSON}~\cite{qwencard}, et que sa licence Apache 2.0 est permissive. Quantifié en 4 bits, il tient sur un T4.
 
-Le LLM ne traite que ce qui demande de comprendre le discours : motif, symptômes, douleur, allergies, traitements, niveau d'urgence et résumé. L'identité, l'âge et la langue sont \textbf{insérés par le programme} lors de la concaténation finale, ce qui supprime un risque d'erreur. Le nom, le prénom et la date de naissance ne sont jamais transmis au LLM. La sortie est validée par un schéma. Si elle est invalide, une génération contrainte par ce schéma est utilisée.
+Le LLM extrait les informations du discours et produit un résumé. Le programme transmet uniquement le texte français et l'âge au LLM, puis insère l'identité et la langue dans la fiche finale. L'inférence utilise NF4 en 4 bits, une génération déterministe et le prompt V2 retenu sur validation. Pydantic valide les champs et signale une erreur quand la sortie ne respecte pas le contrat.
 
-Nous comparerons trois configurations : consigne seule, consigne avec exemples, puis sortie contrainte. Le fine-tuning n'est pas retenu à ce stade, car nos 60 scripts sont réservés à la validation et au test.
-
-\textbf{Limites.} Le modèle n'est pas spécialisé en médecine et peut inventer une information ou confondre \texttt{null} et \texttt{[]}. Une sortie contrainte garantit le format, pas l'exactitude du contenu.
+\textbf{Limites.} La validation du JSON vérifie le format et les valeurs autorisées. Le contenu peut toujours inventer ou omettre des informations, notamment confondre \texttt{null} et \texttt{[]}.
 
 \subsection{Pourquoi quatre modèles plutôt qu'un seul ?}
 
@@ -314,7 +306,71 @@ Un modèle multimodal unique, traitant l'audio et l'image, simplifierait l'archi
 
 \subsection{Coûts}
 
-Les modèles étant utilisés tels quels, le \textbf{coût d'entraînement est nul}. Aucune API payante n'est utilisée dans le pipeline et l'inférence se fait sur le GPU gratuit de Colab. Les poids des quatre modèles représentent environ 15 à 16\,Go cumulés selon le tableau~\ref{tab:modeles}, sans compter la mémoire de calcul : ils ne peuvent donc pas être chargés ensemble de façon fiable sur un T4, et seront chargés successivement ou davantage quantifiés. Le temps et la mémoire réels de chaque module seront mesurés.
+Les quatre modèles sont utilisés sans fine-tuning et le pipeline n'appelle pas d'API payante. Les poids cumulés sont estimés à 15--16\,Go, auxquels s'ajoute la mémoire de calcul. Le programme charge donc un modèle à la fois et le libère avant l'étape suivante. Cela réduit le pic de VRAM et augmente la latence liée aux rechargements.
+
+\section{Évaluations et résultats}
+
+\subsection{Reconnaissance vocale}
+
+Les résultats sauvegardés portent sur 20 voix synthétiques de validation (cinq par langue) sur Tesla T4. Le WER et le CER comptent les substitutions, suppressions et insertions de mots et de caractères. La normalisation harmonise notamment les nombres et retire certaines hésitations. Le facteur temps réel (RTF) rapporte le temps de calcul à la durée audio.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lcc}
+    \hline
+    Mesure & Large-v3-turbo & Small \\
+    \hline
+    Langue correcte & 20/20 & 20/20 \\
+    WER normalisé & 1,8\,\% & 4,8\,\% \\
+    CER normalisé & 0,9\,\% & 2,5\,\% \\
+    Temps moyen, modèle chargé & 1,09\,s & 1,77\,s \\
+    RTF & 0,04 & 0,06 \\
+    Pic mémoire rapporté & 1,69\,Go & 0,58\,Go \\
+    \hline
+  \end{tabular}
+  \caption{Évaluation Whisper sur les voix synthétiques de validation.}
+\end{table}
+
+Nous retenons large-v3-turbo pour son WER et sa latence. L'examen des transcriptions révèle qu'un WER faible peut masquer des écarts importants. Par exemple, \og six bouffées \fg{} a été transcrit \og si bouffé \fg{}, et le \og non \fg{} de \texttt{p39\_it} est absent de la transcription. La contribution respective d'XTTS et de Whisper à cette dernière omission reste incertaine.
+
+\subsection{Fiche médicale}
+
+Quatre prompts ont été évalués. V1 décrit la tâche et le JSON. V2 précise les types, les valeurs manquantes, les négations et les catégories FRENCH. V3 ajoute des exemples auxquels il manque le champ résumé. V4 corrige ces exemples. Sur les quinze scénarios communs de validation qui excluent les patients utilisés comme exemples, V2 atteint 100\,\% de JSON valides et 33,33\,\% d'accord FRENCH, contre 80\,\% et 26,67\,\% pour V4. V2 est retenu pour la robustesse du format et les scores d'extraction.
+
+Le test médical historique a été réalisé sur 24 scénarios distincts après exclusion de \texttt{p01}, utilisé lors des premiers essais, et déduplication des textes français. Le LLM reçoit les transcriptions françaises de référence et un âge non renseigné.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lr}
+    \hline
+    Mesure & Test V2 \\
+    \hline
+    JSON et schéma valides & 100\,\% \\
+    Douleur exacte & 100\,\% \\
+    Allergies exactes & 95,83\,\% \\
+    Traitements exacts & 75,00\,\% \\
+    F1 micro exact des symptômes & 48,57\,\% \\
+    Accord FRENCH & 20,83\,\% \\
+    Sous-triage / sur-triage & 45,83\,\% / 33,33\,\% \\
+    Temps moyen & 8,95\,s \\
+    \hline
+  \end{tabular}
+  \caption{Résultats sauvegardés du module médical au niveau texte.}
+\end{table}
+
+Le F1 compare les libellés de symptômes après une normalisation simple. Il peut pénaliser des synonymes tels que \og vision double \fg{} et \og diplopie \fg{}. Certains symptômes sont aussi réellement omis. Les quatre scénarios synthétiques de niveau 2 ont été sous-triés et les sorties se concentrent sur les niveaux 3B et 4. Le format est robuste sur ce test, mais l'urgence prédite reste trop peu fiable pour guider une décision clinique.
+
+\subsection{Identité, traduction et test multimodal}
+
+Le notebook d'identité prévoit les taux de JSON valides, de noms, de prénoms et de dates exactes, ainsi que l'exactitude conjointe, le temps et la VRAM. Les 60 documents de validation et les 200 documents de test sont distincts. Aucune mesure GPU d'identité n'est disponible dans les résultats sauvegardés utilisés ici.
+
+Le script multimodal utilise huit audios du test, soit deux par langue, issus de huit patients distincts. Il apparie chacun à une pièce fictive de même sexe, provenant du split test et d'un type distinct. Il vérifie le JSON, la langue, les champs d'identité et les champs médicaux. Il mesure le WER simple, BLEU et chrF sur les traductions étrangères comparables, le F1 exact des symptômes et les effectifs de sous-triage, sur-triage et fiches indisponibles. Le temps total comprend les chargements et les libérations. Le pic de VRAM correspond au maximum de mémoire allouée par PyTorch.
+
+Chaque fiche issue du pipeline est comparée à deux conditions de contrôle, avec le même âge lorsque disponible. La première traduit le texte source de référence avec NLLB, pour étudier l'effet de l'ASR. La seconde fournit la référence française directement au LLM, pour étudier l'effet de la traduction. Les résultats par cas permettent d'inspecter les changements de négation, de chiffres et de termes médicaux. Le protocole est prêt pour Colab. Les scores multimodaux et les scores de traduction restent à mesurer sur GPU.
+
+\section{Conclusion et perspectives}
+
+MediVoice enchaîne deux modalités d'entrée, assemble une fiche française validée par schéma et propose une démo avec JSON et export PDF. Les mesures sauvegardées montrent un faible WER sur les voix synthétiques étudiées et une sortie JSON stable pour la fiche médicale. Les omissions, les erreurs sur des négations et le sous-triage montrent les limites d'une évaluation agrégée sur données synthétiques. La suite consiste à mesurer les erreurs de chaque étape sur le test intégré, à les étudier avec des documents réellement photographiés et des voix naturelles consenties, puis à faire relire les annotations par des soignants. L'usage du prototype reste pédagogique.
 
 \begin{thebibliography}{99}
 
@@ -327,11 +383,6 @@ P. Taboulet \textit{et al.}
 K.B. Bulatov, E.V. Emelianova, D.V. Tropin, N.S. Skoryukina, Y.S. Chernyshova, A.V. Sheshkus, S.A. Usilin, Z. Ming, J.-C. Burie, M.M. Luqman, V.V. Arlazarov.
 \newblock \og MIDV-2020: A Comprehensive Benchmark Dataset for Identity Document Analysis \fg{}.
 \newblock \textit{Computer Optics} (submitted), 2021.
-
-\bibitem{opus55}
-Anthropic.
-\newblock \og Claude Opus 5.5 \fg{}.
-\newblock Page de présentation, \url{https://www.anthropic.com/news/claude-opus-5-5}, 2026.
 
 \bibitem{xtts}
 E. Casanova, K. Davis, E. Gölge, G. Göknar, I. Gulea, L. Hart, A. Aljafari, J. Meyer, R. Morais, S. Olayemi, J. Weber.

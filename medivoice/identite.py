@@ -137,3 +137,9 @@ def lire_identite(
 ) -> dict[str, str | None]:
     """Lit une image avec Qwen et renvoie nom, prénom et date de naissance."""
     return valider_reponse_identite(generer_reponse_identite(image, max_pixels=max_pixels))
+
+
+def liberer_modele() -> None:
+    """Retire le modèle mis en cache avant de passer au LLM médical."""
+    _charger_modele.cache_clear()
+    _charger_processeur.cache_clear()
