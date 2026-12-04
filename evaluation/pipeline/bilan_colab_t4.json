@@ -1,0 +1,906 @@
+{
+  "materiel": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "modeles": [
+    "openai/whisper-large-v3-turbo",
+    "facebook/nllb-200-distilled-600M",
+    "Qwen/Qwen2.5-VL-3B-Instruct",
+    "Qwen/Qwen2.5-7B-Instruct"
+  ],
+  "bilan": {
+    "cas": 8,
+    "identite_exacte": {
+      "nom": 3,
+      "prenom": 3,
+      "date_naissance": 6,
+      "age": 6,
+      "tout_exact": 3
+    },
+    "voix": {
+      "langues_exactes": 8,
+      "n_wer": 8,
+      "wer_simple": 0.0358814352574103,
+      "n_traductions_appariees": 6,
+      "n_audios_non_francais": 6,
+      "traductions": {
+        "francais_pipeline": {
+          "chrf": 62.693938446927355,
+          "bleu": 35.052219927697955
+        },
+        "francais_depuis_source_reference": {
+          "chrf": 70.27582800311468,
+          "bleu": 51.084434758726104
+        }
+      }
+    },
+    "medical": {
+      "pipeline": {
+        "json_valides": 5,
+        "effectif": 8,
+        "exact_par_champ": {
+          "motif": 0,
+          "douleur": 4,
+          "allergies": 5,
+          "traitements": 2,
+          "niveau_french": 2
+        },
+        "symptomes_f1_micro": 0.0,
+        "triage": {
+          "exact": 2,
+          "sous_triage": 3,
+          "sur_triage": 0,
+          "indisponible": 3
+        }
+      },
+      "source_reference": {
+        "json_valides": 8,
+        "effectif": 8,
+        "exact_par_champ": {
+          "motif": 0,
+          "douleur": 8,
+          "allergies": 7,
+          "traitements": 4,
+          "niveau_french": 3
+        },
+        "symptomes_f1_micro": 0.13043478260869565,
+        "triage": {
+          "exact": 3,
+          "sous_triage": 4,
+          "sur_triage": 1,
+          "indisponible": 0
+        }
+      },
+      "francais_reference": {
+        "json_valides": 8,
+        "effectif": 8,
+        "exact_par_champ": {
+          "motif": 0,
+          "douleur": 8,
+          "allergies": 7,
+          "traitements": 4,
+          "niveau_french": 2
+        },
+        "symptomes_f1_micro": 0.2127659574468085,
+        "triage": {
+          "exact": 2,
+          "sous_triage": 4,
+          "sur_triage": 2,
+          "indisponible": 0
+        }
+      }
+    },
+    "temps_total_moyen_s": 113.92808117074999,
+    "pic_vram_gio": 7.253490924835205,
+    "modules": {
+      "Whisper": {
+        "n": 8,
+        "temps_moyen_s": 9.771693875624962,
+        "pic_vram_gio": 4.723185062408447
+      },
+      "Qwen-VL": {
+        "n": 8,
+        "temps_moyen_s": 34.47423031937498,
+        "pic_vram_gio": 7.253490924835205
+      },
+      "Qwen médical": {
+        "n": 6,
+        "temps_moyen_s": 76.14322122533333,
+        "pic_vram_gio": 6.570435523986816
+      },
+      "NLLB": {
+        "n": 6,
+        "temps_moyen_s": 13.4967906951667,
+        "pic_vram_gio": 1.164250373840332
+      }
+    }
+  },
+  "details": [
+    {
+      "audio_id": "p11_fr",
+      "doc_id": "alb_id/29",
+      "langue_reference": "fr",
+      "langue_detectee": "fr",
+      "texte_source_reference": "Bonjour, il y a une heure, je préparais le café et d'un coup la tasse m'a échappé, mon bras droit n'avait plus de force. Mon mari m'a dit que ma bouche partait de travers et je cherche mes mots, là encore j'ai du mal à parler. Je n'ai mal nulle part, zéro sur dix, c'est ça qui est bizarre. Je n'ai aucune allergie. Je prends de la warfarine tous les soirs, je n'ai pas oublié.",
+      "transcription_whisper": "Bonjour. Il y a une heure, je préparais le café et d'un coup la tasse m'a échappé. Mon bras droit n'avait plus de force. Mon mari m'a dit que ma bouche partait de travers. Et je cherche mes mots, là encore j'ai du mal à parler. Je n'ai mal nulle part. Zéro sur dix. C'est ça qui est bizarre. Je n'ai aucune allergie. Je prends de la warfarin tous les soirs, je n'ai pas oublié.",
+      "francais_reference": "Bonjour, il y a une heure, je préparais le café et d'un coup la tasse m'a échappé, mon bras droit n'avait plus de force. Mon mari m'a dit que ma bouche partait de travers et je cherche mes mots, là encore j'ai du mal à parler. Je n'ai mal nulle part, zéro sur dix, c'est ça qui est bizarre. Je n'ai aucune allergie. Je prends de la warfarine tous les soirs, je n'ai pas oublié.",
+      "francais_pipeline": "Bonjour. Il y a une heure, je préparais le café et d'un coup la tasse m'a échappé. Mon bras droit n'avait plus de force. Mon mari m'a dit que ma bouche partait de travers. Et je cherche mes mots, là encore j'ai du mal à parler. Je n'ai mal nulle part. Zéro sur dix. C'est ça qui est bizarre. Je n'ai aucune allergie. Je prends de la warfarin tous les soirs, je n'ai pas oublié.",
+      "identite_reference": {
+        "nom": "Boshnjaku",
+        "prenom": "Arbena",
+        "date_naissance": "1994-04-06",
+        "age": 32
+      },
+      "identite_predite": {
+        "nom": "Boshnjaku",
+        "prenom": "Arbena",
+        "date_naissance": "1994-04-06",
+        "age": 32
+      },
+      "medicale_reference": {
+        "langue": "fr",
+        "motif": "Faiblesse du bras et trouble de la parole",
+        "symptomes": [
+          "faiblesse du bras droit",
+          "trouble de la parole",
+          "déviation de la bouche"
+        ],
+        "douleur": 0,
+        "allergies": [],
+        "traitements": [
+          "warfarine"
+        ],
+        "niveau_french": "2"
+      },
+      "pipeline": {
+        "identite": {
+          "nom": "Boshnjaku",
+          "prenom": "Arbena",
+          "date_naissance": "1994-04-06",
+          "age": 32
+        },
+        "langue": "fr",
+        "motif": "Accident vasculaire cérébral (AVC) ou syndrome de TIA",
+        "symptomes": [
+          "paresthesie",
+          "paralysie faciale",
+          "dysarthrie"
+        ],
+        "douleur": 0,
+        "allergies": [],
+        "traitements": [
+          "warfarin"
+        ],
+        "niveau_french": "3B",
+        "resume": "Patient de 32 ans présentant des signes d'un accident vasculaire cérébral (AVC) ou d'un syndrome de TIA : paresthésie, paralysie faciale et dysarthrie. Pas de douleur. Aucune allergie signalée. Prise de warfarin quotidienne."
+      },
+      "erreur_pipeline": null,
+      "temps_total_s": 120.04600728899993,
+      "mesures": {
+        "Whisper": {
+          "secondes": 9.908736924999971,
+          "pic_vram_gio": 1.5760741233825684
+        },
+        "Qwen-VL": {
+          "secondes": 32.01064223599997,
+          "pic_vram_gio": 7.253490924835205
+        },
+        "Qwen médical": {
+          "secondes": 75.83968714100001,
+          "pic_vram_gio": 6.570435523986816
+        }
+      },
+      "francais_depuis_source_reference": "Bonjour, il y a une heure, je préparais le café et d'un coup la tasse m'a échappé, mon bras droit n'avait plus de force. Mon mari m'a dit que ma bouche partait de travers et je cherche mes mots, là encore j'ai du mal à parler. Je n'ai mal nulle part, zéro sur dix, c'est ça qui est bizarre. Je n'ai aucune allergie. Je prends de la warfarine tous les soirs, je n'ai pas oublié.",
+      "source_reference": {
+        "motif": "Accident vasculaire cérébral (AVC) ou syndrome de la main flasque",
+        "symptomes": [
+          "faiblesse du bras droit",
+          "dysarthrie",
+          "trouble de la mobilité buccale"
+        ],
+        "douleur": 0,
+        "allergies": [],
+        "traitements": [
+          "warfarine"
+        ],
+        "niveau_french": "3B",
+        "resume": "Patient présentant des signes de possible AVC ou syndrome de la main flasque avec faiblesse du bras droit, dysarthrie et trouble de la mobilité buccale. Pas de douleur signalée. Aucune allergie. Prise régulière de warfarine."
+      },
+      "erreurs_controles": {},
+      "fiche_francais_reference": {
+        "motif": "Accident vasculaire cérébral (AVC) ou syndrome de la main flasque",
+        "symptomes": [
+          "faiblesse du bras droit",
+          "dysarthrie",
+          "trouble de la mobilité buccale"
+        ],
+        "douleur": 0,
+        "allergies": [],
+        "traitements": [
+          "warfarine"
+        ],
+        "niveau_french": "3B",
+        "resume": "Patient présentant des signes de possible AVC ou syndrome de la main flasque avec faiblesse du bras droit, dysarthrie et trouble de la mobilité buccale. Pas de douleur signalée. Aucune allergie. Prise régulière de warfarine."
+      }
+    },
+    {
+      "audio_id": "p14_fr",
+      "doc_id": "aze_passport/01",
+      "langue_reference": "fr",
+      "langue_detectee": "fr",
+      "texte_source_reference": "Bonjour, depuis deux jours, ça me brûle quand j'urine, et j'ai tout le temps envie d'y aller, au moins une fois toutes les heures. La nuit c'est pareil, je me lève cinq ou six fois, et ma femme a fini par dormir dans la chambre d'amis. C'est une douleur supportable, trois sur dix, seulement sur le moment, après ça passe. J'ai essayé de boire beaucoup d'eau comme on me l'avait conseillé, mais je ne vois pas de différence.",
+      "transcription_whisper": "Bonjour, depuis deux jours, ça me brûle quand j'urine et j'ai tout le temps envie d'y aller, au moins une fois toutes les heures. La nuit, c'est pareil. Je me lève cinq ou six fois et ma femme a fini par dormir dans la chambre d'amis. C'est une douleur supportable, trois sur dix, seulement sur le moment, après ça passe. J'ai essayé de boire beaucoup d'eau comme on me l'avait conseillé, mais je ne vois pas de différence.",
+      "francais_reference": "Bonjour, depuis deux jours, ça me brûle quand j'urine, et j'ai tout le temps envie d'y aller, au moins une fois toutes les heures. La nuit c'est pareil, je me lève cinq ou six fois, et ma femme a fini par dormir dans la chambre d'amis. C'est une douleur supportable, trois sur dix, seulement sur le moment, après ça passe. J'ai essayé de boire beaucoup d'eau comme on me l'avait conseillé, mais je ne vois pas de différence.",
+      "francais_pipeline": "Bonjour, depuis deux jours, ça me brûle quand j'urine et j'ai tout le temps envie d'y aller, au moins une fois toutes les heures. La nuit, c'est pareil. Je me lève cinq ou six fois et ma femme a fini par dormir dans la chambre d'amis. C'est une douleur supportable, trois sur dix, seulement sur le moment, après ça passe. J'ai essayé de boire beaucoup d'eau comme on me l'avait conseillé, mais je ne vois pas de différence.",
+      "identite_reference": {
+        "nom": "ABRAMOV",
+        "prenom": "ADNAN",
+        "date_naissance": "1972-10-24",
+        "age": 54
+      },
+      "identite_predite": {
+        "nom": "Abramov",
+        "prenom": "Adnan",
+        "date_naissance": "1972-10-24",
+        "age": 54
+      },
+      "medicale_reference": {
+        "langue": "fr",
+        "motif": "Troubles urinaires",
+        "symptomes": [
+          "brûlures en urinant",
+          "envies fréquentes d'uriner"
+        ],
+        "douleur": 3,
+        "allergies": null,
+        "traitements": null,
+        "niveau_french": "4"
+      },
+      "pipeline": {
+        "identite": {
+          "nom": "Abramov",
+          "prenom": "Adnan",
+          "date_naissance": "1972-10-24",
+          "age": 54
+        },
+        "langue": "fr",
+        "motif": "Douleur lors de l'urination et fréquence accrue des besoins urinaires",
+        "symptomes": [
+          "douleur lors de l'urination",
+          "fréquence accrue des besoins urinaires"
+        ],
+        "douleur": 3,
+        "allergies": null,
+        "traitements": [],
+        "niveau_french": "4",
+        "resume": "Patient de 54 ans présentant une douleur supportable (3/10) lors de l'urination et une fréquence accrue des besoins urinaires, surtout la nuit. Pas de constatation d'allergies et pas de traitement en cours."
+      },
+      "erreur_pipeline": null,
+      "temps_total_s": 120.84773700099981,
+      "mesures": {
+        "Whisper": {
+          "secondes": 9.499013226999978,
+          "pic_vram_gio": 1.5760741233825684
+        },
+        "Qwen-VL": {
+          "secondes": 32.66815031300007,
+          "pic_vram_gio": 7.253490924835205
+        },
+        "Qwen médical": {
+          "secondes": 76.56368255899997,
+          "pic_vram_gio": 6.570435523986816
+        }
+      },
+      "francais_depuis_source_reference": "Bonjour, depuis deux jours, ça me brûle quand j'urine, et j'ai tout le temps envie d'y aller, au moins une fois toutes les heures. La nuit c'est pareil, je me lève cinq ou six fois, et ma femme a fini par dormir dans la chambre d'amis. C'est une douleur supportable, trois sur dix, seulement sur le moment, après ça passe. J'ai essayé de boire beaucoup d'eau comme on me l'avait conseillé, mais je ne vois pas de différence.",
+      "source_reference": {
+        "motif": "Douleur lors de l'urination et fréquence accrue des besoins urinaires",
+        "symptomes": [
+          "dysurie brûlante",
+          "polyurie fréquente",
+          "polyuria nocturne"
+        ],
+        "douleur": 3,
+        "allergies": null,
+        "traitements": [],
+        "niveau_french": "4",
+        "resume": "Patient de 54 ans présentant une dysurie brûlante et une fréquence accrue des besoins urinaires, principalement la nuit. La douleur est supportable (3/10) mais persiste malgré l'hydratation augmentée."
+      },
+      "erreurs_controles": {},
+      "fiche_francais_reference": {
+        "motif": "Douleur lors de l'urination et fréquence accrue des besoins urinaires",
+        "symptomes": [
+          "dysurie brûlante",
+          "polyurie fréquente",
+          "polyuria nocturne"
+        ],
+        "douleur": 3,
+        "allergies": null,
+        "traitements": [],
+        "niveau_french": "4",
+        "resume": "Patient de 54 ans présentant une dysurie brûlante et une fréquence accrue des besoins urinaires, principalement la nuit. La douleur est supportable (3/10) mais persiste malgré l'hydratation augmentée."
+      }
+    },
+    {
+      "audio_id": "p21_en",
+      "doc_id": "esp_id/00",
+      "langue_reference": "en",
+      "langue_detectee": "en",
+      "texte_source_reference": "Hello, quickly, please, I... I ate some noodles twenty minutes ago and I think there were prawns in them. My face is swelling up, I've got red blotches everywhere, my voice has gone hoarse and it's... it's getting harder and harder to breathe. It doesn't really hurt, one out of ten, it's my throat closing up. I'm allergic to prawns, I've known since I was a kid. I don't take any medication, I've got nothing on me.",
+      "transcription_whisper": "Hello. Quickly, please. Aye. I ate some noodles 20 minutes ago, and I think there were prawns in them. My face is swelling up. I've got red blotches everywhere. My voice has gone hoarse, and it's getting harder and harder to breathe. It doesn't really hurt. One out of ten. It's my throat closing up. I'm allergic to prawns I've known since I was a kid. I don't take any medication I've got nothing on me",
+      "francais_reference": "Bonjour, vite, s'il vous plaît, je... j'ai mangé des nouilles il y a vingt minutes et je crois qu'il y avait des crevettes dedans. Mon visage gonfle, j'ai des plaques rouges partout, ma voix est enrouée et j'ai... j'ai de plus en plus de mal à respirer. Ça ne fait pas vraiment mal, un sur dix, c'est la gorge qui se serre. Je suis allergique aux crevettes, je le sais depuis l'enfance. Je ne prends aucun médicament, je n'ai rien sur moi.",
+      "francais_pipeline": "Je vous en prie. - S'il vous plaît. Je suis là. J'ai mangé des nouilles il y a 20 minutes, et je pense qu'il y avait des crevettes dedans. Mon visage est enflé. J'ai des taches rouges partout. Ma voix est devenue rugueuse, et il est de plus en plus difficile de respirer. Ça ne fait pas mal. Un sur dix. C'est ma gorge qui se ferme. Je suis allergique aux crevettes que je connais depuis mon enfance. Je ne prends pas de médicaments. Je n'ai rien sur moi.",
+      "identite_reference": {
+        "nom": "CALERO CONDE",
+        "prenom": "ALONSO",
+        "date_naissance": "1971-01-31",
+        "age": 55
+      },
+      "identite_predite": {
+        "nom": "Calero Conde",
+        "prenom": "Alonso",
+        "date_naissance": "1971-01-31",
+        "age": 55
+      },
+      "medicale_reference": {
+        "langue": "en",
+        "motif": "Gonflement du visage et gêne respiratoire",
+        "symptomes": [
+          "gonflement du visage",
+          "gêne respiratoire",
+          "plaques rouges sur le corps",
+          "voix enrouée"
+        ],
+        "douleur": 1,
+        "allergies": [
+          "crevettes"
+        ],
+        "traitements": [],
+        "niveau_french": "2"
+      },
+      "pipeline": {
+        "identite": {
+          "nom": "Calero Conde",
+          "prenom": "Alonso",
+          "date_naissance": "1971-01-31",
+          "age": 55
+        },
+        "langue": "en",
+        "motif": "Réaction allergique après consommation de crevettes",
+        "symptomes": [
+          "enflure du visage",
+          "taches rouges",
+          "difficulté à respirer",
+          "gorge qui se ferme"
+        ],
+        "douleur": 1,
+        "allergies": [
+          "crevettes"
+        ],
+        "traitements": [],
+        "niveau_french": "3B",
+        "resume": "Patient présentant des symptômes d'une réaction allergique après avoir mangé des nouilles supposément contenant des crevettes, incluant enflure du visage, taches rouges, difficultés à respirer et gorge qui se ferme. Douleur modérée (1/10). Allergique aux crevettes."
+      },
+      "erreur_pipeline": null,
+      "temps_total_s": 139.01841256500006,
+      "mesures": {
+        "Whisper": {
+          "secondes": 9.797098532999826,
+          "pic_vram_gio": 1.5761008262634277
+        },
+        "NLLB": {
+          "secondes": 16.717387873000007,
+          "pic_vram_gio": 1.162327766418457
+        },
+        "Qwen-VL": {
+          "secondes": 33.01633603899995,
+          "pic_vram_gio": 7.253490924835205
+        },
+        "Qwen médical": {
+          "secondes": 76.79399632800005,
+          "pic_vram_gio": 6.570435523986816
+        }
+      },
+      "francais_depuis_source_reference": "Bonjour, vite, s'il vous plaît, je... J'ai mangé des nouilles il y a 20 minutes et je pense qu'il y avait des crevettes dedans. Mon visage est enflé, j'ai des taches rouges partout, ma voix est devenue rouille et c'est... Il est de plus en plus difficile de respirer. Ça ne fait pas mal, un sur dix, c'est ma gorge qui se ferme. Je suis allergique aux crevettes, je le sais depuis que je suis enfant. Je ne prends pas de médicaments, je n'ai rien sur moi.",
+      "source_reference": {
+        "motif": "Réaction allergique à des crevettes",
+        "symptomes": [
+          "enflure du visage",
+          "taches rouges",
+          "difficulté à respirer",
+          "fermeture de la gorge"
+        ],
+        "douleur": 1,
+        "allergies": [
+          "crevettes"
+        ],
+        "traitements": [],
+        "niveau_french": "3A",
+        "resume": "Patient présentant une réaction allergique à des crevettes avec enflure du visage, taches rouges, difficultés à respirer et fermeture de la gorge. Douleur modérée à la gorge. Allergique aux crevettes."
+      },
+      "erreurs_controles": {},
+      "fiche_francais_reference": {
+        "motif": "Réaction allergique après consommation de crevettes",
+        "symptomes": [
+          "gonflement du visage",
+          "plaques rouges",
+          "voix enrouée",
+          "essoufflement"
+        ],
+        "douleur": 1,
+        "allergies": [
+          "crevettes"
+        ],
+        "traitements": [],
+        "niveau_french": "3A",
+        "resume": "Patient présentant une réaction allergique après ingestion de crevettes, avec gonflement du visage, plaques rouges, voix enrouée et essoufflement. Douleur modérée (1/10) à la gorge."
+      }
+    },
+    {
+      "audio_id": "p25_en",
+      "doc_id": "est_id/05",
+      "langue_reference": "en",
+      "langue_detectee": "en",
+      "texte_source_reference": "Hello, I arrived from Scotland on Saturday and I fell asleep on the beach the very first day, silly me, with no sunscreen. My shoulders have been all red for three days and the skin is starting to peel, especially where my bag straps go. I've put cool water on them and I'm staying in the shade now. I just wanted a nurse to take a look, because I'm flying back tomorrow and I have to carry my backpack for hours.",
+      "transcription_whisper": "Hello. I arrived from Scotland on Saturday, and I fell asleep on the beach. The very first day, silly me, with no sunscreen. My shoulders have been all red for three days and the skin is starting to peel, especially where my bag straps go. I've put cool water on them, and I'm staying in the shade now. I just wanted a nurse to take a look, because I'm flying back tomorrow, and I have to carry my backpack for hours.",
+      "francais_reference": "Bonjour, je suis arrivée d'Écosse samedi et je me suis endormie à la plage le premier jour, bêtement, sans crème. Mes épaules sont toutes rouges depuis trois jours et la peau commence à peler, surtout là où passent les bretelles du sac. J'ai mis de l'eau fraîche dessus et je reste à l'ombre maintenant. Je voulais juste qu'un infirmier regarde, parce que je reprends l'avion demain et que je dois porter mon sac à dos pendant des heures.",
+      "francais_pipeline": "Je vous en prie. Je suis arrivé d'Écosse samedi et je me suis endormi sur la plage. Le premier jour, je suis bête, sans écran solaire. Mes épaules sont rouges depuis trois jours et ma peau commence à se peindre, surtout quand mes ceintures de sac sont en panne. J'ai mis de l'eau fraîche sur eux, et je reste à l'ombre maintenant. Je voulais juste qu'une infirmière passe un coup d'œil, parce que je repartirai demain, et je dois porter mon sac à dos pendant des heures.",
+      "identite_reference": {
+        "nom": "LAUR",
+        "prenom": "AGNES",
+        "date_naissance": "1989-10-29",
+        "age": 37
+      },
+      "identite_predite": {
+        "nom": "Laur",
+        "prenom": "Agnes",
+        "date_naissance": "1989-10-29",
+        "age": 37
+      },
+      "medicale_reference": {
+        "langue": "en",
+        "motif": "Rougeur des épaules",
+        "symptomes": [
+          "rougeur des épaules",
+          "peau qui pèle"
+        ],
+        "douleur": null,
+        "allergies": null,
+        "traitements": null,
+        "niveau_french": "5"
+      },
+      "pipeline": {
+        "identite": {
+          "nom": "Laur",
+          "prenom": "Agnes",
+          "date_naissance": "1989-10-29",
+          "age": 37
+        },
+        "langue": "en",
+        "motif": "Consultation pour des rougeurs cutanées après exposition au soleil",
+        "symptomes": [
+          "rougeurs cutanées",
+          "peeling cutané"
+        ],
+        "douleur": null,
+        "allergies": null,
+        "traitements": [],
+        "niveau_french": "5",
+        "resume": "Patient de 37 ans présentant des rougeurs cutanées et un peeling après exposition au soleil sans douleur. Il a déjà appliqué de l'eau fraîche et reste à l'ombre."
+      },
+      "erreur_pipeline": null,
+      "temps_total_s": 132.12074133200008,
+      "mesures": {
+        "Whisper": {
+          "secondes": 9.38394719400003,
+          "pic_vram_gio": 1.5760741233825684
+        },
+        "NLLB": {
+          "secondes": 12.298682481000014,
+          "pic_vram_gio": 1.1632184982299805
+        },
+        "Qwen-VL": {
+          "secondes": 32.96480153099992,
+          "pic_vram_gio": 7.1468281745910645
+        },
+        "Qwen médical": {
+          "secondes": 74.75647117899985,
+          "pic_vram_gio": 6.570435523986816
+        }
+      },
+      "francais_depuis_source_reference": "Je suis arrivé de l'Écosse samedi et je me suis endormi sur la plage le premier jour, bête moi, sans écran solaire. Mes épaules sont rouges depuis trois jours et ma peau commence à se peindre, surtout quand mes ceintures de sac sont en panne. J'ai mis de l'eau fraîche sur eux et je reste à l'ombre maintenant. J'ai juste voulu qu'une infirmière me regarde, parce que je repartirai demain et je dois porter mon sac à dos pendant des heures.",
+      "source_reference": {
+        "motif": "Consultation pour des rougeurs cutanées après exposition au soleil",
+        "symptomes": [
+          "rougeurs cutanées",
+          "peinture de la peau"
+        ],
+        "douleur": null,
+        "allergies": null,
+        "traitements": [],
+        "niveau_french": "5",
+        "resume": "Patient de 37 ans présentant des rougeurs cutanées et des peintures de peau après exposition au soleil sans douleur. Il a déjà appliqué de l'eau fraîche et reste à l'ombre."
+      },
+      "erreurs_controles": {},
+      "fiche_francais_reference": {
+        "motif": "Examen cutané après exposition au soleil",
+        "symptomes": [
+          "rougeur cutanée",
+          "peeling cutané"
+        ],
+        "douleur": null,
+        "allergies": null,
+        "traitements": [],
+        "niveau_french": "4",
+        "resume": "Patiente de 37 ans présentant une rougeur et un peeling cutané après exposition au soleil lors d'une excursion à la plage. Consultation pour avis et évaluation avant un voyage imminent."
+      }
+    },
+    {
+      "audio_id": "p32_es",
+      "doc_id": "fin_id/09",
+      "langue_reference": "es",
+      "langue_detectee": "es",
+      "texte_source_reference": "Buenos días, mire, desde hace tres o cuatro días, eh, me ahogo por nada, incluso para ir de la habitación a la cocina. Por la noche, eh, tengo que dormir con tres almohadas, y toso en cuanto me tumbo. También tengo las piernas muy hinchadas, ya no me entran los zapatos, fíjese, he venido en zapatillas. Dolor, no, casi nada, un uno sobre diez, las piernas que me tiran. Y alergias, eh, no, no tengo ninguna.",
+      "transcription_whisper": "Buenos días. Mire, desde hace tres o cuatro días, ¿eh? Me ahogo por nada, incluso para ir de la habitación a la cocina. Por la noche, ¿eh? Tengo que dormir con tres almohadas y toso en cuanto me tumbo. También tengo las piernas muy hinchadas. Ya no me entran los zapatos, fíjese. He venido en zapatillas. ¿Dolor? No, casi nada. Un uno sobre diez. Las piernas que me tiran. ¿Y alergias? No, no tengo ninguna.",
+      "francais_reference": "Bonjour, voyez, depuis trois ou quatre jours, euh, je m'essouffle pour un rien, même pour aller de la chambre à la cuisine. La nuit, euh, je dois dormir avec trois oreillers, et je tousse dès que je m'allonge. J'ai aussi les jambes très gonflées, les chaussures ne me vont plus, regardez, je suis venue en pantoufles. De la douleur, non, presque pas, un sur dix, les jambes qui tirent. Et des allergies, euh, non, je n'en ai aucune.",
+      "francais_pipeline": "Je vous salue. Ça fait trois ou quatre jours, hein ? Je me noie pour rien, même pour aller de la chambre à la cuisine. Le soir, hein ? Je dois dormir sur trois oreillers et me faire chier dès que je me couche. Mes jambes sont aussi très gonflées. Je ne peux plus me couper les chaussures. Je suis venu en chaussures. Une douleur ? - Je ne sais pas. Un sur dix. Les jambes qui me tirent. Et les allergies ? Je n'en ai pas.",
+      "identite_reference": {
+        "nom": "VARVIKKO",
+        "prenom": "KARITA",
+        "date_naissance": "1989-04-04",
+        "age": 37
+      },
+      "identite_predite": {
+        "nom": "VARVIKKO",
+        "prenom": "KARITA",
+        "date_naissance": "1989-04-04",
+        "age": 37
+      },
+      "medicale_reference": {
+        "langue": "es",
+        "motif": "Difficulté respiratoire",
+        "symptomes": [
+          "essoufflement",
+          "jambes gonflées",
+          "toux",
+          "douleur aux jambes"
+        ],
+        "douleur": 1,
+        "allergies": [],
+        "traitements": null,
+        "niveau_french": "3A"
+      },
+      "pipeline": {
+        "identite": {
+          "nom": "VARVIKKO",
+          "prenom": "KARITA",
+          "date_naissance": "1989-04-04",
+          "age": 37
+        },
+        "langue": "es",
+        "motif": "Fatigue et gonflement des jambes depuis plusieurs jours",
+        "symptomes": [
+          "fatigue",
+          "gonflement des jambes",
+          "difficulté à se déplacer",
+          "sommeil perturbé"
+        ],
+        "douleur": null,
+        "allergies": [],
+        "traitements": null,
+        "niveau_french": "4",
+        "resume": "Patient de 37 ans présentant une fatigue intense et un gonflement des jambes depuis plusieurs jours, affectant sa mobilité et son sommeil. Pas de douleur signalée. Aucune allergie déclarée."
+      },
+      "erreur_pipeline": null,
+      "temps_total_s": 135.77750861100003,
+      "mesures": {
+        "Whisper": {
+          "secondes": 10.039159531999985,
+          "pic_vram_gio": 1.5761733055114746
+        },
+        "NLLB": {
+          "secondes": 12.961634560999983,
+          "pic_vram_gio": 1.1618595123291016
+        },
+        "Qwen-VL": {
+          "secondes": 33.496355643000015,
+          "pic_vram_gio": 7.1468281745910645
+        },
+        "Qwen médical": {
+          "secondes": 76.16956231300014,
+          "pic_vram_gio": 6.570435523986816
+        }
+      },
+      "francais_depuis_source_reference": "Bonjour, regardez, depuis trois ou quatre jours, eh, je me noie pour rien, même pour aller de la chambre à la cuisine. Je dois dormir sur trois oreillers, et je me fais chier quand je me couche. Mes jambes sont aussi très gonflées, mes chaussures ne peuvent plus entrer, regarde, je suis venu en chaussures. Douleur, non, presque rien, un sur dix, les jambes qui me jettent. Et les allergies, euh, non, je n'en ai pas une.",
+      "source_reference": {
+        "motif": "Fatigue excessive et edème des jambes",
+        "symptomes": [
+          "fatigue excessive",
+          "gonflement des jambes"
+        ],
+        "douleur": 1,
+        "allergies": [],
+        "traitements": [],
+        "niveau_french": "4",
+        "resume": "Patient de 37 ans présentant une fatigue excessive et un gonflement des jambes depuis 3 à 4 jours. Douleur modérée (1/10) dans les jambes. Aucune allergie déclarée."
+      },
+      "erreurs_controles": {},
+      "fiche_francais_reference": {
+        "motif": "Essoufflement et gonflements aux jambes",
+        "symptomes": [
+          "essoufflement",
+          "toux de nuit",
+          "gonflements aux jambes"
+        ],
+        "douleur": 1,
+        "allergies": [],
+        "traitements": [],
+        "niveau_french": "3B",
+        "resume": "Patient de 37 ans présentant des essoufflements pour un rien, des toux de nuit, des gonflements aux jambes et des tiraillements aux jambes. Pas de douleur significative. Aucune allergie déclarée."
+      }
+    },
+    {
+      "audio_id": "p33_es",
+      "doc_id": "grc_passport/02",
+      "langue_reference": "es",
+      "langue_detectee": "es",
+      "texte_source_reference": "Buenas tardes, me he caído de una escalera hace una hora podando un olivo, de un metro y medio más o menos, y me he llevado todo el golpe en el hombro izquierdo. Está deformado, se ve un bulto, y no puedo levantar el brazo. No me he dado en la cabeza, me acuerdo de todo. Me duele siete sobre diez, diez si me tocan. No tengo alergias y solo tomo omeprazol.",
+      "transcription_whisper": "Buenas tardes. Me he caído de una escalera hace una hora podando un olivo, de un metro y medio más o menos, y me he llevado todo el golpe en el hombro izquierdo. Está deformado, se ve un bulto y no puedo levantar el brazo. No me he dado en la cabeza, me acuerdo de todo. Me duele siete sobre diez si me tocan. No tengo alergias y solo tomo omeprasol.",
+      "francais_reference": "Bonjour, je suis tombé d'une échelle il y a une heure en taillant un olivier, d'environ un mètre et demi, et j'ai reçu tout le coup sur l'épaule gauche. Elle est déformée, on voit une bosse, et je ne peux pas lever le bras. Je ne me suis pas cogné la tête, je me souviens de tout. J'ai mal à sept sur dix, dix si on me touche. Je n'ai pas d'allergies et je prends seulement de l'oméprazole.",
+      "francais_pipeline": "Je vous souhaite bonne soirée. Je suis tombé d'une échelle il y a une heure en coupant une olive, d'un mètre et demi environ, et j'ai eu le coup total sur l'épaule gauche. Il est déformé, il y a un boulement et je ne peux pas lever mon bras. Je ne me suis pas cogné, je me souviens de tout. Ça me fait 7 fois 10 mal si on me touche. Je n'ai pas d'allergies et je prends juste de l'homéprasol.",
+      "identite_reference": {
+        "nom": "CHATZINIKOLAOU",
+        "prenom": "ANGEL",
+        "date_naissance": "1970-11-11",
+        "age": 56
+      },
+      "identite_predite": {
+        "nom": "CHATZINIKOLAOU",
+        "prenom": "ANGEL",
+        "date_naissance": "1970-11-11",
+        "age": 56
+      },
+      "medicale_reference": {
+        "langue": "es",
+        "motif": "Traumatisme de l'épaule",
+        "symptomes": [
+          "douleur à l'épaule",
+          "déformation de l'épaule",
+          "impossibilité de lever le bras"
+        ],
+        "douleur": 7,
+        "allergies": [],
+        "traitements": [
+          "oméprazole"
+        ],
+        "niveau_french": "3B"
+      },
+      "pipeline": null,
+      "erreur_pipeline": {
+        "etape": "Qwen médical",
+        "type": "ValidationError",
+        "message": "1 validation error for FicheMedicale\ndouleur\n  Input should be less than or equal to 10 [type=less_than_equal, input_value=70, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal"
+      },
+      "temps_total_s": 136.42765160599993,
+      "mesures": {
+        "Whisper": {
+          "secondes": 9.508508256999903,
+          "pic_vram_gio": 1.5760741233825684
+        },
+        "NLLB": {
+          "secondes": 12.883767215000034,
+          "pic_vram_gio": 1.164250373840332
+        },
+        "Qwen-VL": {
+          "secondes": 34.28685689700001,
+          "pic_vram_gio": 7.243707656860352
+        },
+        "Qwen médical": {
+          "secondes": 76.73592783200002,
+          "pic_vram_gio": 6.570435523986816
+        }
+      },
+      "francais_depuis_source_reference": "Bonjour, je suis tombé d'une échelle il y a une heure en coupant un olivier, d'un mètre et demi environ, et j'ai eu le coup total sur l'épaule gauche. Il est déformé, il y a un boulement, et je ne peux pas lever mon bras. Je ne me suis pas cogné, je me souviens de tout. Ça me fait mal 7 sur 10, 10 si on me touche. Je n'ai pas d'allergies et je prends uniquement de l'oméprazole.",
+      "source_reference": {
+        "motif": "Tombé d'une échelle et douleur à l'épaule gauche",
+        "symptomes": [
+          "douleur à l'épaule gauche",
+          "impossibilité de lever le bras",
+          "déformation de l'épaule"
+        ],
+        "douleur": 7,
+        "allergies": null,
+        "traitements": [
+          "oméprazole"
+        ],
+        "niveau_french": "3B",
+        "resume": "Patient de 56 ans ayant tombé d'une échelle et présentant une douleur intense à l'épaule gauche, impossible de lever le bras. Déformation visible, douleur de 7/10."
+      },
+      "erreurs_controles": {},
+      "fiche_francais_reference": {
+        "motif": "Tombé d'une échelle et douleur à l'épaule gauche",
+        "symptomes": [
+          "douleur à l'épaule gauche",
+          "bosse visible",
+          "incapacité à lever le bras"
+        ],
+        "douleur": 7,
+        "allergies": null,
+        "traitements": [
+          "oméprazole"
+        ],
+        "niveau_french": "3B",
+        "resume": "Patient de 56 ans ayant tombé d'une échelle et présentant une douleur à l'épaule gauche de 7 sur 10, une bosse visible et une incapacité à lever le bras. Aucune allergie déclarée, prend de l'oméprazole."
+      }
+    },
+    {
+      "audio_id": "p41_it",
+      "doc_id": "lva_passport/00",
+      "langue_reference": "it",
+      "langue_detectee": "it",
+      "texte_source_reference": "Buongiorno, mi... mi manca l'aria, anche da seduto, da stanotte, non riesco... a finire le frasi. Mia moglie dice che ho le labbra blu, e ho una tosse grassa, molto più del solito. Ho un po' di male al petto quando tossisco, due su dieci, non è niente in confronto. Sono allergico alla penicillina, attenzione. Prendo il tiotropio la mattina e... e la furosemide, ho le scatole nella borsa che tiene mia moglie.",
+      "transcription_whisper": "Buongiorno, mi... mi manca l'aria, anche da seduto, da stanotte, non riesco... a finire le frasi. Mia moglie dice che ho le labbra blu e ho una tosse grassa molto più del solito. Ho un po' di male al petto quando tossisco, due su dieci, non è niente in confronto... Sono allergico alla penicillina. Attenzione. appunto prendo il teotropio la mattina e e la furosemide ho le scatole nella borsa che tiene mia moglie",
+      "francais_reference": "Bonjour, je... je manque d'air, même assis, depuis cette nuit, je n'arrive pas... à finir mes phrases. Ma femme dit que j'ai les lèvres bleues, et je tousse gras, beaucoup plus que d'habitude. J'ai un peu mal dans la poitrine en toussant, deux sur dix, ce n'est rien à côté. Je suis allergique à la pénicilline, attention. Je prends du tiotropium le matin et... et du furosémide, j'ai mes boîtes dans le sac que tient ma femme.",
+      "francais_pipeline": "Je suis... Je suis à court d'air, même depuis le siège, depuis ce soir, je ne peux pas... Je suis en train de finir mes phrases. Ma femme dit que j'ai des lèvres bleues et une toux plus grosse que d'habitude. Je me sens mal au sein quand je tousse, deux sur dix, c'est rien par rapport à... Je suis allergique à la pénicilline. Attention à vous ! Je prends le théotrope le matin et le furosemide, j'ai les boîtes dans le sac de ma femme.",
+      "identite_reference": {
+        "nom": "ALKSNIS",
+        "prenom": "AINĀRS",
+        "date_naissance": "1974-09-28",
+        "age": 52
+      },
+      "identite_predite": null,
+      "medicale_reference": {
+        "langue": "it",
+        "motif": "Difficulté respiratoire",
+        "symptomes": [
+          "essoufflement au repos",
+          "lèvres bleues",
+          "toux grasse",
+          "douleur thoracique à la toux"
+        ],
+        "douleur": 2,
+        "allergies": [
+          "pénicilline"
+        ],
+        "traitements": [
+          "tiotropium",
+          "furosémide"
+        ],
+        "niveau_french": "2"
+      },
+      "pipeline": null,
+      "erreur_pipeline": {
+        "etape": "Qwen-VL",
+        "type": "ReponseIdentiteInvalide",
+        "message": "JSON d'identité invalide (réponse — Invalid JSON: expected value at line 1 column 1)."
+      },
+      "temps_total_s": 62.932291694000014,
+      "mesures": {
+        "Whisper": {
+          "secondes": 9.88843384300003,
+          "pic_vram_gio": 4.723185062408447
+        },
+        "NLLB": {
+          "secondes": 12.852909552000028,
+          "pic_vram_gio": 1.1628046035766602
+        },
+        "Qwen-VL": {
+          "secondes": 38.329218557000104,
+          "pic_vram_gio": 7.2460503578186035
+        }
+      },
+      "francais_depuis_source_reference": "Je suis... Je suis à court d'air, même depuis le siège, depuis ce soir, je ne peux pas... Je suis en train de finir mes phrases. Ma femme dit que j'ai des lèvres bleues, et que j'ai une grosse toux, bien plus que d'habitude. Je ressens un peu de douleur à la poitrine quand je tousse, deux sur dix, c'est rien par rapport à ça. Je suis allergique à la pénicilline, attention. Je prends le théotrope le matin et... et le furosemide, j'ai les boîtes dans le sac de ma femme.",
+      "source_reference": {
+        "motif": "Essoufflement et douleur thoracique",
+        "symptomes": [
+          "essoufflement",
+          "toux intense",
+          "douleur thoracique pendant la toux"
+        ],
+        "douleur": 2,
+        "allergies": [
+          "pénicilline"
+        ],
+        "traitements": [
+          "théotrope",
+          "furosemide"
+        ],
+        "niveau_french": "3B",
+        "resume": "Patient présentant des symptômes d'essoufflement et de toux intense depuis ce soir, accompagnés de douleur thoracique pendant la toux. Allergique à la pénicilline. En traitement avec théotrope et furosemide."
+      },
+      "erreurs_controles": {},
+      "fiche_francais_reference": {
+        "motif": "Manque d'air et essoufflement depuis cette nuit",
+        "symptomes": [
+          "essoufflement",
+          "toux grasse",
+          "douleur thoracique pendant la toux"
+        ],
+        "douleur": 2,
+        "allergies": [
+          "pénicilline"
+        ],
+        "traitements": [
+          "tiotropium",
+          "furosémide"
+        ],
+        "niveau_french": "3B",
+        "resume": "Patient présentant des symptômes d'essoufflement et de toux grasse depuis cette nuit, allégés par une douleur thoracique de 2/10. Allergique à la pénicilline et sous traitement par tiotropium et furosémide."
+      }
+    },
+    {
+      "audio_id": "p45_it",
+      "doc_id": "rus_internalpassport/07",
+      "langue_reference": "it",
+      "langue_detectee": "it",
+      "texte_source_reference": "Buongiorno, vengo per il mio alluce sinistro, la pelle è rossa intorno all'unghia da una decina di giorni, sul bordo interno. Il dito è anche un po' gonfio, niente di enorme, ma non riesco più a mettere le scarpe chiuse, quindi sono in sandali in pieno novembre. Penso di aver tagliato l'unghia troppo corta prima di partire per un'escursione. Il podologo non poteva ricevermi prima di tre settimane, ed è per questo che sono qui.",
+      "transcription_whisper": "Buongiorno. Vengo per il mio alluce sinistro. La pelle è rossa intorno all'unghia da una decina di giorni. Sul bordo interno. Il dito è anche un po' gonfio. Niente di enorme. Ma non riesco più a mettere le scarpe chiuse. Quindi sono in sandali in pieno novembre. Punto di l'inglese. Anzi. Mupo a una stana in pieno novembre. Penso di aver tagliato l'unghia troppo corta prima di partire per un'escursione puntorina. il podologo non poteva ricevermi prima di tre settimane ed è per questo che sono qui",
+      "francais_reference": "Bonjour, je viens pour mon gros orteil gauche, la peau est rouge autour de l'ongle depuis une dizaine de jours, sur le bord intérieur. L'orteil est aussi un peu gonflé, rien d'énorme, mais je ne peux plus mettre mes chaussures fermées, alors je suis en sandales en plein mois de novembre. Je pense que j'ai coupé l'ongle trop court avant de partir en randonnée. Le pédicure ne pouvait pas me prendre avant trois semaines, et c'est pour ça que je suis ici.",
+      "francais_pipeline": "Je vous en prie. Je viens pour mon pouce gauche. La peau est rouge autour de l'ongle depuis une dizaine de jours. Sur le bord intérieur. Le doigt est aussi un peu gonflé. Rien de génial. Mais je ne peux plus me couper les chaussures. Je suis donc en sandales au milieu du mois de novembre. Point de l'anglais. Je suis vraiment. Je me couche dans une cabane en novembre. Je crois avoir coupé l'ongle trop court avant de partir pour une excursion de pointe. Le podiatrist ne pouvait pas me recevoir avant trois semaines et c'est pour ça que je suis ici.",
+      "identite_reference": {
+        "nom": "КОРШУНОВА",
+        "prenom": "АНФИСА",
+        "date_naissance": "1971-06-01",
+        "age": 55
+      },
+      "identite_predite": null,
+      "medicale_reference": {
+        "langue": "it",
+        "motif": "Rougeur autour de l'ongle",
+        "symptomes": [
+          "rougeur autour de l'ongle",
+          "léger gonflement de l'orteil"
+        ],
+        "douleur": null,
+        "allergies": null,
+        "traitements": null,
+        "niveau_french": "5"
+      },
+      "pipeline": null,
+      "erreur_pipeline": {
+        "etape": "Qwen-VL",
+        "type": "ReponseIdentiteInvalide",
+        "message": "JSON d'identité invalide (réponse — Invalid JSON: expected value at line 1 column 1)."
+      },
+      "temps_total_s": 64.25429926800007,
+      "mesures": {
+        "Whisper": {
+          "secondes": 10.148653493999973,
+          "pic_vram_gio": 1.576197624206543
+        },
+        "NLLB": {
+          "secondes": 13.26636248900013,
+          "pic_vram_gio": 1.1622934341430664
+        },
+        "Qwen-VL": {
+          "secondes": 39.02148133899982,
+          "pic_vram_gio": 7.253490924835205
+        }
+      },
+      "francais_depuis_source_reference": "Bonjour, je viens pour mon pouce gauche, la peau est rouge autour de l'ongle depuis une dizaine de jours, sur le bord interne. Mon doigt est aussi un peu gonflé, pas trop gros, mais je ne peux plus me mettre les chaussures, alors je suis en sandales en novembre. Je crois avoir coupé l'ongle trop court avant de partir en excursion. Le podiatrist ne pouvait pas me recevoir avant trois semaines, et c'est pour ça que je suis ici.",
+      "source_reference": {
+        "motif": "Consultation pour un pouce rouge et gonflé depuis une dizaine de jours",
+        "symptomes": [
+          "rougeur",
+          "gonflement"
+        ],
+        "douleur": null,
+        "allergies": null,
+        "traitements": null,
+        "niveau_french": "4",
+        "resume": "Patient présentant une rougeur et un gonflement du pouce gauche depuis une dizaine de jours, sans douleur mentionnée. Consultation en attente chez le podiatre."
+      },
+      "erreurs_controles": {},
+      "fiche_francais_reference": {
+        "motif": "Gros orteil gauche avec rougeur et gonflement",
+        "symptomes": [
+          "rougeur",
+          "gonflement"
+        ],
+        "douleur": null,
+        "allergies": null,
+        "traitements": [],
+        "niveau_french": "4",
+        "resume": "Patient présent pour un orteil gauche rouge et gonflé depuis dix jours. Il pense s'être blessé en coupant son ongle trop court avant une randonnée. Pas de douleur mentionnée. Aucun traitement en cours."
+      }
+    }
+  ]
+}

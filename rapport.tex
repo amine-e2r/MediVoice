@@ -362,15 +362,48 @@ Le F1 compare les libellés de symptômes après une normalisation simple. Il pe
 
 \subsection{Identité, traduction et test multimodal}
 
-Le notebook d'identité prévoit les taux de JSON valides, de noms, de prénoms et de dates exactes, ainsi que l'exactitude conjointe, le temps et la VRAM. Les 60 documents de validation et les 200 documents de test sont distincts. Aucune mesure GPU d'identité n'est disponible dans les résultats sauvegardés utilisés ici.
+Le notebook d'identité prévoit une évaluation indépendante sur 60 documents de validation et 200 documents de test. Les résultats d'identité présentés ici portent sur les huit documents du test multimodal.
 
 Le script multimodal utilise huit audios du test, soit deux par langue, issus de huit patients distincts. Il apparie chacun à une pièce fictive de même sexe, provenant du split test et d'un type distinct. Il vérifie le JSON, la langue, les champs d'identité et les champs médicaux. Il mesure le WER simple, BLEU et chrF sur les traductions étrangères comparables, le F1 exact des symptômes et les effectifs de sous-triage, sur-triage et fiches indisponibles. Le temps total comprend les chargements et les libérations. Le pic de VRAM correspond au maximum de mémoire allouée par PyTorch.
 
-Chaque fiche issue du pipeline est comparée à deux conditions de contrôle, avec le même âge lorsque disponible. La première traduit le texte source de référence avec NLLB, pour étudier l'effet de l'ASR. La seconde fournit la référence française directement au LLM, pour étudier l'effet de la traduction. Les résultats par cas permettent d'inspecter les changements de négation, de chiffres et de termes médicaux. Le protocole est prêt pour Colab. Les scores multimodaux et les scores de traduction restent à mesurer sur GPU.
+Deux conditions de contrôle permettent d'étudier l'effet des entrées du LLM. La première traduit le texte source de référence avec NLLB. La seconde fournit directement le texte français de référence. Dans les deux conditions, le LLM reçoit le même âge que dans le pipeline lorsque l'identité est lisible. Pour les deux lectures d'identité qui échouent, les contrôles peuvent tout de même générer une fiche avec un âge non renseigné.
+
+\paragraph{Résultats sur Colab.} Les huit langues sont détectées correctement. Le WER simple de Whisper est de 3,59\,\%. Sur les six audios étrangers, la traduction après Whisper obtient 35,05 BLEU et 62,69 chrF, contre 51,08 BLEU et 70,28 chrF lorsque NLLB reçoit le texte source de référence. Les deux scores diminuent lorsque NLLB reçoit une transcription automatique sur ce petit échantillon.
+
+L'identité est entièrement exacte sur 3 documents sur 8. Le nom et le prénom sont exacts pour 3 documents chacun. Trois autres réponses lisibles ne diffèrent de la référence que par la casse des noms. La date de naissance et l'âge sont corrects pour les six pièces ayant produit un JSON valide. Qwen-VL a renvoyé un JSON invalide pour les deux autres pièces, un passeport letton et un document russe.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \hline
+    Mesure & \shortstack{Pipeline\\complet} & \shortstack{NLLB sur texte\\source de référence} & \shortstack{LLM sur texte\\français de référence} \\
+    \hline
+    Fiches valides & 5/8 & 8/8 & 8/8 \\
+    Douleur exacte & 4/8 & 8/8 & 8/8 \\
+    Allergies exactes & 5/8 & 7/8 & 7/8 \\
+    Traitements exacts & 2/8 & 4/8 & 4/8 \\
+    Motif exact & 0/8 & 0/8 & 0/8 \\
+    F1 micro exact des symptômes & 0,00\,\% & 13,04\,\% & 21,28\,\% \\
+    Accord FRENCH & 2/8 & 3/8 & 2/8 \\
+    Sous-triages & 3 & 4 & 4 \\
+    Sur-triages & 0 & 1 & 2 \\
+    Niveaux indisponibles & 3 & 0 & 0 \\
+    \hline
+  \end{tabular}
+  \caption{Évaluation du pipeline complet et des deux contrôles sur les mêmes huit cas synthétiques. Les champs exacts sont rapportés sur tous les cas, y compris les fiches indisponibles.}
+  \label{tab:resultats-integres}
+\end{table}
+
+Trois des cinq fiches produites sous-trient le cas par rapport à la référence synthétique. Le tableau~\ref{tab:resultats-integres} combine les erreurs de contenu et les échecs de génération. Les contrôles contournent les échecs d'identité, ce qui explique une partie de l'écart de validité. Le F1 exact vaut 0\,\% pour le pipeline. Il compte comme différents des termes proches, par exemple \og gêne respiratoire \fg{} et \og difficulté à respirer \fg{}. Il coexiste avec de véritables omissions, comme la toux dans la fiche de \texttt{p32\_es}. Les variantes de motif subissent la même limite de comparaison textuelle.
+
+\paragraph{Propagation d'une erreur.} Dans \texttt{p33\_es}, la référence mentionne une douleur de 7/10, qui passe à 10 au toucher. La transcription omet la répétition de \og dix \fg{}. La traduction de cette transcription contient \og 7 fois 10 \fg{} et le LLM produit 70. Pydantic rejette cette valeur hors de la plage de douleur de 0 à 10. Quand NLLB reçoit le texte source de référence, les deux valeurs sont présentes et le contrôle médical produit correctement 7. Le troisième échec de fiche s'ajoute donc aux deux erreurs JSON de lecture d'identité.
+
+\paragraph{Temps et mémoire.} Sur Tesla T4, le temps total moyen est de 113,93\,s sur les huit cas, y compris les arrêts anticipés, et de 129,56\,s sur les cinq fiches produites. Les moyennes par module sont de 9,77\,s pour Whisper (8 appels), 13,50\,s pour NLLB (6), 34,47\,s pour Qwen-VL (8) et 76,14\,s pour le modèle médical (6). Le pic de mémoire allouée par PyTorch est de 7,25\,Gio, à l'étape Qwen-VL. Les temps intègrent le chargement à chaque étape et décrivent cette exécution de Colab.
 
 \section{Conclusion et perspectives}
 
-MediVoice enchaîne deux modalités d'entrée, assemble une fiche française validée par schéma et propose une démo avec JSON et export PDF. Les mesures sauvegardées montrent un faible WER sur les voix synthétiques étudiées et une sortie JSON stable pour la fiche médicale. Les omissions, les erreurs sur des négations et le sous-triage montrent les limites d'une évaluation agrégée sur données synthétiques. La suite consiste à mesurer les erreurs de chaque étape sur le test intégré, à les étudier avec des documents réellement photographiés et des voix naturelles consenties, puis à faire relire les annotations par des soignants. L'usage du prototype reste pédagogique.
+MediVoice enchaîne deux modalités d'entrée, assemble une fiche française validée par schéma et propose une démo avec JSON et export PDF. Le test intégré produit cinq fiches validées sur huit cas synthétiques. La comparaison aux textes de référence met en évidence des pertes liées à la transcription et à la traduction, et les contrôles montrent aussi des erreurs propres au LLM médical. Les trois sous-triages parmi les cinq fiches disponibles et les erreurs d'identité confirment les limites du prototype. Les prochaines étapes consistent à signaler explicitement les champs illisibles, à permettre la vérification humaine de la transcription et de la traduction, à examiner des documents photographiés et des voix naturelles consenties, puis à faire relire les références par des soignants. L'usage reste pédagogique.
 
 \begin{thebibliography}{99}
 
