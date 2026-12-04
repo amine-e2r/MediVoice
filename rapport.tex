@@ -11,9 +11,11 @@
 \usepackage{float}
 \usepackage{graphicx}
 \usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes,calc}
 \usepackage[hidelinks]{hyperref}
+\emergencystretch=3em % évite les lignes qui débordent dans la marge
+
+% Encadré « À retenir » en fin de section
+\newcommand{\retenir}[1]{\par\smallskip\noindent\fcolorbox{gray!60}{gray!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{À retenir.} #1}}\par\smallskip}
 
 % ---------------------------------------------------------------
 % Page de titre
@@ -22,7 +24,7 @@
   \textbf{Mini-projet Deep Learning - IA générative}\\[0.5em]
   \large{Medivoice}
 }
-\author{Amine Erriadi \and Anas El Farsi \and Clovis}
+\author{Amine Erriadi \and Anas El Farsi \and Clovis Tauvel}
 
 \date{4 décembre 2026}
 
@@ -30,16 +32,30 @@
 
 \maketitle
 
+\begin{abstract}
+MediVoice est un prototype d'assistant pour l'accueil des urgences. À partir d'un enregistrement du patient dans sa langue et d'une photo de sa pièce d'identité, il produit une fiche de triage en français. Le système enchaîne quatre modèles pré-entraînés : Whisper transcrit la parole, NLLB la traduit, Qwen2.5-VL lit la pièce d'identité et Qwen2.5 rédige la fiche. Toutes les données sont fictives : 60 enregistrements de voix synthétiques en quatre langues et des pièces d'identité du jeu public MIDV-2020.
+
+La transcription est très fiable, avec moins de 2\,\% de mots erronés. La lecture des pièces l'est moins : 34 identités exactes sur 60 avec la meilleure consigne. En accord exact, le niveau d'urgence proposé n'est pas meilleur que le hasard, et il sous-estime souvent l'urgence. Sur huit cas traités de bout en bout, le pipeline produit cinq fiches valides.
+\end{abstract}
+
 % ===============================================================
 \section{Introduction}
 % ===============================================================
-Dans les services d'urgence, la communication entre soignants et patients qui ne parlent pas la langue locale est un problème récurrent et critique. Les interprètes professionnels sont rarement disponibles immédiatement. Les outils de traduction grand public, eux, maîtrisent mal le vocabulaire médical et ne produisent aucune information directement exploitable dans le parcours de soins. Le triage, première étape de la prise en charge et la plus sensible au temps, peut alors être retardé ou faussé par des informations manquantes ou mal comprises : symptômes, intensité de la douleur, allergies ou traitements en cours.
+Dans les services d'urgence, il est difficile de communiquer avec les patients qui ne parlent pas la langue locale. Les interprètes professionnels sont rarement disponibles tout de suite. Les outils de traduction grand public maîtrisent mal le vocabulaire médical et ne produisent rien de directement utilisable dans le parcours de soins. Or le triage, première étape de la prise en charge, doit être rapide. Des informations manquantes ou mal comprises peuvent le retarder ou le fausser : symptômes, intensité de la douleur, allergies ou traitements en cours.
 
-Ce besoin est particulièrement fort lors des grands événements internationaux (Jeux olympiques, coupes du monde, festivals, sommets), où les structures médicales reçoivent en peu de temps un afflux de visiteurs de nationalités très diverses. Il l'est aussi dans les pays multilingues et les zones à forte population migrante, où un même service peut accueillir des patients parlant des dizaines de langues différentes.
+Ce besoin est particulièrement fort lors des grands événements internationaux (Jeux olympiques, coupes du monde, festivals), qui amènent en peu de temps de nombreux visiteurs étrangers. Il l'est aussi dans les pays multilingues et dans les zones à forte population migrante.
 
-Nous proposons un assistant génératif multimodal destiné à l'infirmier d'accueil et d'orientation. Le patient décrit oralement sa plainte dans sa propre langue et sa pièce d'identité est photographiée. Le système génère ensuite automatiquement une fiche de triage structurée en français. Celle-ci regroupe l'identité, l'âge, le motif de consultation, les symptômes, l'intensité de la douleur, les allergies, les traitements en cours et un niveau d'urgence suggéré selon l'échelle FRENCH~\cite{french}, l'échelle de triage de référence des urgences françaises, ainsi qu'un court résumé pour le soignant.
+Nous proposons un assistant destiné à l'infirmier d'accueil et d'orientation. Il prend \textbf{deux modalités en entrée}, un enregistrement audio et une image, et \textbf{génère du texte en sortie} : une fiche structurée au format JSON, affichée dans une interface et exportée en PDF. Le patient décrit sa plainte oralement, dans sa propre langue, et sa pièce d'identité est photographiée. Le système génère alors une fiche de triage structurée en français. Elle regroupe l'identité, l'âge, le motif de consultation, les symptômes, l'intensité de la douleur, les allergies et les traitements en cours. Elle propose aussi un niveau d'urgence selon l'échelle FRENCH~\cite{french}, l'échelle de triage de référence des urgences françaises, et un court résumé pour le soignant.
 
-Pour cela, la chaîne de traitement procède en quatre étapes (figure~\ref{fig:pipeline}). Elle identifie d'abord la langue parlée par le patient, transcrit son discours et le traduit en français si nécessaire. Elle lit ensuite le nom, le prénom et la date de naissance sur la pièce photographiée, et en déduit l'âge. À partir du texte français et de l'âge, un modèle de langue rédige la fiche médicale. Enfin, le programme concatène cette fiche, l'identité et la langue pour former la fiche finale, sans nouvelle intervention d'un modèle.
+La chaîne de traitement compte quatre étapes (figure~\ref{fig:pipeline}) :
+\begin{enumerate}
+  \item identifier la langue du patient, transcrire son discours et le traduire en français si besoin ;
+  \item lire le nom, le prénom et la date de naissance sur la pièce, puis en déduire l'âge ;
+  \item rédiger la fiche médicale à partir du texte français et de l'âge ;
+  \item assembler la fiche médicale, l'identité et la langue en une fiche finale, sans nouveau modèle.
+\end{enumerate}
+
+Le rapport présente les données (section~\ref{sec:donnees}), la fiche attendue (section~\ref{sec:fiche}), les modèles choisis (section~\ref{sec:modeles}), puis les résultats (section~\ref{sec:eval}).
 
 \begin{figure}[H]
   \centering
@@ -50,15 +66,16 @@ Pour cela, la chaîne de traitement procède en quatre étapes (figure~\ref{fig:
 
 % ===============================================================
 \section{Données}
+\label{sec:donnees}
 % ===============================================================
 
 \subsection{Pièces d'identité}
 
-Utiliser de vraies pièces d'identité pour développer et évaluer le module d'extraction poserait d'évidents problèmes de confidentialité et de conformité au RGPD. Nous nous appuyons donc sur MIDV-2020 (\textit{Mobile Identity Document Video dataset})~\cite{midv2020}, un jeu de données public conçu pour la recherche sur la reconnaissance de documents d'identité. Il contient 1\,000 documents d'identité fictifs mais réalistes, répartis en 10 types : cinq cartes d'identité et cinq passeports, principalement européens. Chaque document porte un visage généré artificiellement et des données personnelles inventées (nom, prénom, date de naissance, numéro de document, etc.). Quatre des cinq types de passeport comportent une zone de lecture automatique (MRZ) annotée.
+Utiliser de vraies pièces d'identité poserait des problèmes évidents de confidentialité et de conformité au RGPD. Nous utilisons donc MIDV-2020~\cite{midv2020}, un jeu de données public conçu pour la recherche sur les documents d'identité. Il contient 1\,000 documents fictifs mais réalistes, répartis en 10 types : cinq cartes d'identité et cinq passeports, principalement européens. Chaque document porte un visage généré artificiellement et des données personnelles inventées. Quatre des cinq types de passeport comportent une zone de lecture automatique (MRZ) annotée.
 
-Chaque document est disponible sous plusieurs formes : le modèle original (\textit{template}), des versions numérisées, une photographie et une courte vidéo prises au smartphone. Dans un premier temps, nous utilisons \textbf{uniquement les modèles originaux} et leurs annotations, qui servent de vérité terrain pour mesurer la qualité de l'extraction d'identité. Ce choix limite le volume à télécharger (le jeu complet pèse 124\,Go) et permet de mettre au point et d'évaluer la lecture des champs indépendamment de la qualité de la prise de vue.
+Chaque document existe sous plusieurs formes : le modèle original (\textit{template}), des scans, une photo et une courte vidéo prises au smartphone. Pour l'instant, nous utilisons \textbf{uniquement les modèles originaux} et leurs annotations, qui servent de vérité terrain. Ce choix limite le volume à télécharger (le jeu complet pèse 124\,Go). Il permet aussi d'évaluer la lecture des champs indépendamment de la qualité de la photo.
 
-\paragraph{Séparation des données.} Le VLM étant utilisé sans entraînement à ce stade, nous ne constituons pas d'ensemble d'entraînement. La validation (60 documents) sert à régler le module : consigne, exemples, format de sortie et choix du modèle. Le test (200 documents) est réservé à la mesure finale, une fois la configuration figée. Le tirage est aléatoire, à graine fixe, et stratifié par type de document et par sexe : chaque type fournit 6 documents de validation et 20 de test, avec autant de femmes que d'hommes (tableau~\ref{tab:split_id}). Les autres documents forment une réserve, disponible en cas de fine-tuning. Limiter le test à 200 documents réduit le temps d'inférence.
+\paragraph{Séparation des données.} Le modèle de lecture est utilisé tel quel, sans entraînement : nous n'avons donc pas besoin d'ensemble d'entraînement. La validation (60 documents) sert à régler le module : consigne, format de sortie et choix du modèle. Le test (200 documents) est réservé à la mesure finale, une fois ces choix figés. Le tirage est aléatoire, avec une graine fixe pour être reproductible. Il est équilibré par type de document et par sexe (tableau~\ref{tab:split_id}). Les autres documents forment une réserve, utilisable si nous entraînons un jour le modèle. Limiter le test à 200 documents réduit le temps de calcul.
 
 \begin{table}[H]
   \centering
@@ -78,20 +95,20 @@ Chaque document est disponible sous plusieurs formes : le modèle original (\tex
   \label{tab:split_id}
 \end{table}
 
-\paragraph{Documents exclus.} Des contrôles automatiques écartent sept documents : trois passeports azerbaïdjanais dont la date de naissance diffère de celle de la MRZ, deux cartes finlandaises portant le même numéro et deux cartes slovaques portant les mêmes nom et prénom.
+\paragraph{Documents exclus.} Des contrôles automatiques écartent sept documents aux annotations incohérentes : trois passeports azerbaïdjanais dont la date de naissance diffère de celle de la MRZ, deux cartes finlandaises portant le même numéro et deux cartes slovaques portant les mêmes nom et prénom.
 
-\paragraph{Vérité terrain.} Les annotations sont ramenées aux champs de la fiche : nom, prénom et date de naissance, celle-ci au format ISO. Pour la Grèce et l'Azerbaïdjan, la référence est la version latine imprimée sur le document. Les documents russes restent en cyrillique, seul alphabet des champs annotés. Pour l'Espagne, le nom réunit les deux noms de famille.
+\paragraph{Vérité terrain.} Nous ne gardons que les champs utiles à la fiche : nom, prénom et date de naissance. Pour la Grèce et l'Azerbaïdjan, la référence est la version en alphabet latin imprimée sur le document. Les documents russes restent en cyrillique, seul alphabet annoté. Pour l'Espagne, le nom réunit les deux noms de famille.
 
-\paragraph{Limites.} Les dix types sont présents en validation et en test. Nous mesurons donc la lecture de nouveaux documents de types connus, et non la généralisation à un type de document jamais rencontré.
+\paragraph{Limites.} Les dix types de pièces apparaissent à la fois en validation et en test. Nous mesurons donc la lecture de nouveaux documents de types déjà vus, et non d'un type jamais rencontré.
 
-Par ailleurs, ces images sont numériques, nettes et cadrées sur le document : elles ne comportent ni perspective, ni reflet, ni flou, ni éclairage variable, ni arrière-plan. Elles ne représentent donc pas les conditions réelles d'utilisation, où la pièce est photographiée à l'accueil des urgences. Les scores obtenus mesurent la capacité du modèle à lire et à structurer les champs. Ils sont probablement optimistes et ne permettent pas de conclure sur la robustesse du module à la prise de vue. Une évaluation sur les photographies de MIDV-2020, prises dans des conditions variées (faible éclairage, reflets, distorsions de perspective, arrière-plans chargés), serait nécessaire pour mesurer cet écart. Comparer un même document sous ses deux formes permettrait alors de distinguer les erreurs de lecture de celles dues à la capture.
+Surtout, ces images sont numériques, nettes et bien cadrées : sans perspective, reflet, flou ni arrière-plan. Elles ne ressemblent donc pas à une photo prise à l'accueil des urgences, et nos scores sont probablement optimistes. Les photos de MIDV-2020, prises dans des conditions variées, permettraient de mesurer cet écart en comparant un même document sous ses deux formes.
 
 \subsection{Discours du patient}
 \label{sec:discours}
 
-Enregistrer de vrais patients poserait les mêmes problèmes de confidentialité que les pièces d'identité. Nous utilisons un jeu de données fictif. Des scripts de patients sont rédigés puis convertis en voix synthétiques.
+Enregistrer de vrais patients poserait les mêmes problèmes de confidentialité. Nous avons donc construit un jeu de données fictif : des textes de patients sont rédigés, puis lus par une voix de synthèse.
 
-\paragraph{Composition.} Le jeu couvre quatre langues (français, anglais, espagnol et italien) et 45 patients fictifs. Cinq patients \textit{communs} s'expriment dans les quatre langues, ce qui permet de comparer les langues à contenu médical égal. Quarante patients \textit{uniques}, dix par langue, apportent de la diversité (tableau~\ref{tab:voix}). Les voix synthétiques sont réparties en 20 audios de validation (patients uniques) et 40 de test (20 uniques et 20 communs).
+\paragraph{Composition.} Le jeu couvre quatre langues (français, anglais, espagnol et italien) et 45 patients fictifs (tableau~\ref{tab:voix}). Cinq patients \textit{communs} s'expriment dans les quatre langues, ce qui permet de comparer les langues à contenu médical égal. Quarante patients \textit{uniques}, dix par langue, apportent de la diversité. Les 60 audios sont répartis en 20 audios de validation (patients uniques) et 40 de test (20 uniques et 20 communs).
 
 \begin{table}[H]
   \centering
@@ -103,21 +120,20 @@ Enregistrer de vrais patients poserait les mêmes problèmes de confidentialité
     Voix synthétiques, 40 patients uniques & 10 & 40 \\
     \textbf{Total des voix synthétiques} & \textbf{15} & \textbf{60} \\
     \hline
-    \hline
   \end{tabular}
   \caption{Composition du jeu de données vocal (nombre d'audios)}
   \label{tab:voix}
 \end{table}
 
-\paragraph{Diversité des patients.} Les niveaux d'urgence FRENCH 2, 3A, 3B, 4 et 5 sont représentés à parts égales, avec trois patients par niveau et par langue. Le niveau 1 est exclu, car un patient en détresse vitale ne décrit généralement pas ses symptômes. Le jeu compte 23 femmes et 22 hommes. Les scripts ne contiennent ni nom, ni date de naissance, ni âge : ces informations proviennent uniquement de la pièce d'identité. Les motifs couvrent dix familles : douleur thoracique, respiration, abdomen, neurologie, traumatisme, allergie, fièvre, urinaire, peau et malaise. La façon de parler est claire, désordonnée ou hésitante.
+\paragraph{Diversité des patients.} Les niveaux d'urgence FRENCH 2, 3A, 3B, 4 et 5 sont représentés à parts égales : trois patients par niveau et par langue. Nous avons exclu le niveau 1, car un patient en détresse vitale ne décrit généralement pas ses symptômes. Le jeu compte 23 femmes et 22 hommes. Les motifs couvrent dix familles : douleur thoracique, respiration, abdomen, neurologie, traumatisme, allergie, fièvre, urinaire, peau et malaise. La façon de parler varie : claire, désordonnée ou hésitante. Les textes ne contiennent ni nom, ni date de naissance, ni âge : ces informations viennent uniquement de la pièce d'identité.
 
-\paragraph{Informations manquantes.} Un patient ne dit pas toujours tout. La douleur, les allergies ou les traitements sont donc absents de certains scripts (tableau~\ref{tab:manquantes}). Une information non évoquée vaut \texttt{null} dans la fiche attendue, tandis qu'une absence dite explicitement (\og je n'ai pas d'allergie \fg{}) vaut \texttt{[]}. Une douleur décrite sans chiffre vaut aussi \texttt{null}. Cette distinction permet de mesurer si le modèle invente des informations.
+\paragraph{Informations manquantes.} Un patient ne dit pas toujours tout. La douleur, les allergies ou les traitements sont donc absents de certains textes (tableau~\ref{tab:manquantes}). Une information non évoquée vaut \texttt{null} dans la fiche attendue. Une absence dite explicitement (\og je n'ai pas d'allergie \fg{}) vaut \texttt{[]}, c'est-à-dire une liste vide. Une douleur décrite sans chiffre vaut aussi \texttt{null}. Cette distinction permet de vérifier si le modèle invente des informations.
 
 \begin{table}[H]
   \centering
   \begin{tabular}{lcc}
     \hline
-    Script & Patients & Audios \\
+    Texte du patient & Patients & Audios \\
     \hline
     Complet & 18 & 24 \\
     1 information manquante & 14 & 20 \\
@@ -131,19 +147,20 @@ Enregistrer de vrais patients poserait les mêmes problèmes de confidentialité
   \label{tab:manquantes}
 \end{table}
 
-\paragraph{Rédaction des scripts.} La fiche synthétique attendue sert de référence expérimentale pour chaque patient. D'après les métadonnées, le script est ensuite généré avec Claude Opus~5.5, extérieur au pipeline évalué. Il utilise un langage courant, à la première personne. La consigne exclut les ajouts au contenu de la fiche, les champs \texttt{null}, le nom, le diagnostic et le niveau d'urgence dans le discours. Une traduction française de référence accompagne chaque script en langue étrangère. Les annotations médicales n'ont pas fait l'objet d'une validation clinique.
+\paragraph{Rédaction des textes.} Pour chaque patient, nous fixons d'abord la fiche attendue, qui sert de référence. Le texte est ensuite rédigé à partir de cette fiche par Claude Opus~5.5, un modèle extérieur au pipeline évalué. Il est écrit à la première personne, en langage courant. La consigne interdit d'ajouter des informations absentes de la fiche, et de mentionner les champs \texttt{null}, le nom, un diagnostic ou le niveau d'urgence. Chaque texte en langue étrangère est accompagné d'une traduction française de référence. Ces fiches n'ont pas été validées par un soignant.
 
-\paragraph{Voix synthétiques.} Les 60 audios sont générés avec XTTS-v2~\cite{xtts} et enregistrés en WAV mono à 16\,kHz. Les quatre voix sont communes aux quatre langues, avec deux voix réservées à la validation et deux autres au test. Quelques artefacts restent présents dans les audios analysés, notamment le mot italien \og punto \fg{} prononcé à la place du signe de ponctuation.
+\paragraph{Voix synthétiques.} Les 60 audios sont générés avec XTTS-v2~\cite{xtts}. Quatre voix sont utilisées dans les quatre langues : deux pour la validation et deux autres pour le test. Nous avons écouté les audios et relevé quelques défauts. Par exemple, la voix italienne prononce parfois le mot \og punto \fg{} à la place d'un point.
 
-\paragraph{Limites.} Le manifeste ne contient que des voix synthétiques. Leur diction et leur environnement sonore diffèrent de ceux d'une situation réelle. Les scripts produits par un modèle de langue reflètent aussi une diversité limitée de prises de parole.
+\paragraph{Limites.} Les voix synthétiques ne reproduisent ni la diction ni le bruit d'une vraie salle d'urgence. Des textes écrits par un modèle de langue sont aussi moins variés que de vraies prises de parole.
 
-Le choix des langues est une autre limite importante. Les quatre langues retenues sont européennes, s'écrivent en alphabet latin et appartiennent à la famille indo-européenne ; trois d'entre elles (français, espagnol et italien) sont des langues romanes proches. Ce sont aussi des langues bien représentées dans les données d'entraînement des modèles, dans une industrie technologique encore très centrée sur le monde occidental. Elles constituent donc un cas favorable pour la reconnaissance vocale, la traduction et la synthèse. Nos résultats ne peuvent pas être généralisés aux langues éloignées ou peu dotées en ressources numériques (arabe dialectal, wolof, pachto ou tigrigna, par exemple), alors que leurs locuteurs sont parmi ceux pour qui un tel outil serait le plus utile. Une évaluation sur ces langues serait indispensable avant tout usage réel, sous peine de renforcer une inégalité d'accès aux soins. Ce choix est pragmatique : nous devons pouvoir relire les scripts et contrôler les audios.
+Le choix des langues est une autre limite importante. Nos quatre langues sont européennes et s'écrivent en alphabet latin, et trois d'entre elles sont des langues romanes proches. Elles sont aussi très présentes dans les données d'entraînement des modèles. C'est donc un cas favorable. Nos résultats ne s'appliquent pas aux langues éloignées ou peu dotées (arabe dialectal, wolof, pachto ou tigrigna, par exemple), alors que leurs locuteurs sont parmi ceux qui auraient le plus besoin d'un tel outil. Une évaluation sur ces langues serait indispensable avant tout usage réel, sous peine de renforcer une inégalité d'accès aux soins. Notre choix est pragmatique : nous devions pouvoir relire les textes et vérifier les audios nous-mêmes.
 
 % ===============================================================
 \section{Fiche de triage attendue}
+\label{sec:fiche}
 % ===============================================================
 
-La sortie du système est une fiche de triage en français, quelle que soit la langue du patient. Elle est produite au format JSON, puis mise en forme pour le soignant. Ce format structuré rend la sortie vérifiable automatiquement, comparable champ par champ à une vérité terrain et réutilisable par un autre logiciel.
+La sortie du système est une fiche de triage en français, quelle que soit la langue du patient. Elle est produite au format JSON, puis mise en page pour le soignant. Ce format structuré permet de vérifier automatiquement la sortie et de la comparer champ par champ à la référence.
 
 \subsection{Contenu de la fiche}
 
@@ -174,29 +191,29 @@ Le tableau~\ref{tab:fiche} décrit les champs attendus et leur origine.
 \subsection{Étapes et structures intermédiaires}
 \label{sec:structures}
 
-Chaque étape produit une structure dont le schéma est vérifié par le programme (tableau~\ref{tab:etapes}). Un champ absent, inconnu ou hors des valeurs autorisées est refusé. Chaque sortie peut ainsi être contrôlée et évaluée séparément.
+Chaque étape produit une sortie qui peut être contrôlée et évaluée séparément (tableau~\ref{tab:etapes}). Pour les étapes 2 à 4, le programme vérifie le format de la sortie avec la bibliothèque Pydantic : un champ absent, inconnu ou hors des valeurs autorisées est refusé. Les sorties de l'étape 1 sont conservées dans une trace, et la langue détectée doit faire partie des quatre langues prises en charge.
 
 \begin{table}[H]
   \centering
   \small
   \begin{tabular}{clp{4.2cm}p{6.6cm}}
     \hline
-    & Structure & Entrée & Champs produits \\
+    & Sortie & Entrée & Champs produits \\
     \hline
-    1 & \texttt{Discours} & Audio, langue quelconque & \texttt{transcription\_fr}, \texttt{langue} \\
+    1 & Trace de l'étape 1 & Audio, langue quelconque & \texttt{transcription} (langue d'origine), \texttt{langue}, \texttt{transcription\_fr} \\
     2 & \texttt{Identite} & Photo de la pièce & \texttt{nom}, \texttt{prenom}, \texttt{date\_naissance}, \texttt{age} (déduit) \\
     3 & \texttt{FicheMedicale} & Texte français, âge & \texttt{motif}, \texttt{symptomes}, \texttt{douleur}, \texttt{allergies}, \texttt{traitements}, \texttt{niveau\_french}, \texttt{resume} \\
     4 & \texttt{FicheFinale} & \texttt{FicheMedicale}, \texttt{Identite}, langue & \texttt{identite}, \texttt{langue} et les champs de \texttt{FicheMedicale} \\
     \hline
   \end{tabular}
-  \caption{Étapes du pipeline et structures produites}
+  \caption{Étapes du pipeline et sorties produites}
   \label{tab:etapes}
 \end{table}
 
 \begin{sloppypar}
-Seule la \texttt{FicheFinale} est renvoyée à l'utilisateur. L'étape 1 enchaîne deux modèles, reconnaissance vocale puis traduction, qui restent évaluables séparément. L'étape 4 est une simple concaténation : elle ne modifie aucune valeur. L'âge est calculé à une date de référence fixe (4 décembre 2026), afin que les résultats soient reproductibles. Si la date de naissance est illisible, l'âge vaut \texttt{null} et la fiche est tout de même produite.
+Seule la \texttt{FicheFinale} est montrée à l'utilisateur. L'étape 1 enchaîne deux modèles, reconnaissance vocale puis traduction, que nous évaluons séparément. L'étape 4 assemble simplement les morceaux, sans modifier aucune valeur. L'âge est calculé à une date fixe (4 décembre 2026), pour que les résultats soient reproductibles.
 
-\paragraph{Intégration.} Le module \texttt{medivoice/pipeline.py} relie les quatre modèles. Le notebook \texttt{pipeline\_one\_patient.ipynb} prépare un cas de validation en associant un audio espagnol et une pièce fictive de même sexe. Il affiche la transcription source, sa traduction, la fiche finale, et produit un PDF. Une interface Gradio expose également la fiche et le JSON.
+Si le modèle renvoie une identité valide mais sans date de naissance, l'âge vaut \texttt{null} et la fiche est quand même produite. En revanche, si sa réponse ne respecte pas le format attendu (JSON invalide), le pipeline s'arrête et aucune fiche n'est produite, même si le discours a bien été traité. C'est ce qui explique les fiches indisponibles du test intégré (section~\ref{sec:eval-integre}).
 
 \end{sloppypar}
 
@@ -204,23 +221,23 @@ Seule la \texttt{FicheFinale} est renvoyée à l'utilisateur. L'étape 1 enchaî
 
 \begin{itemize}
   \item \textbf{Ne rien inventer.} Chaque information médicale de la fiche doit avoir été dite par le patient. Aucun diagnostic n'est posé. Les symptômes niés (\og je n'ai pas de fièvre \fg{}) ne figurent pas dans la liste.
-  \item \textbf{Distinguer l'absence du silence.} Pour les allergies et les traitements, \texttt{[]} signifie que le patient a dit ne pas en avoir, et \texttt{null} qu'il n'en a pas parlé. Les confondre serait dangereux : afficher \og aucune allergie \fg{} pour un patient qui n'a rien dit pourrait conduire à lui administrer un produit auquel il est allergique.
-  \item \textbf{Ne pas estimer la douleur.} Le champ ne contient qu'une valeur chiffrée donnée par le patient. S'il en cite plusieurs, on retient celle qui décrit sa douleur principale, et non son maximum au toucher ou au mouvement. \og J'ai très mal \fg{} donne \texttt{null}, et \og je n'ai pas mal, zéro \fg{} donne \texttt{0}.
-  \item \textbf{Ne pas réécrire l'identité.} Elle est recopiée depuis le module d'extraction et l'âge est calculé par le programme. Un champ illisible vaut \texttt{null}.
-  \item \textbf{Respecter le format.} Tous les champs sont présents, même lorsqu'ils valent \texttt{null}, et le niveau d'urgence appartient à la liste autorisée.
+  \item \textbf{Distinguer l'absence du silence.} Pour les allergies et les traitements, \texttt{[]} signifie que le patient a dit ne pas en avoir, et \texttt{null} qu'il n'en a pas parlé. Les confondre serait dangereux : afficher \og aucune allergie \fg{} pour un patient qui n'a rien dit pourrait conduire à lui donner un produit auquel il est allergique.
+  \item \textbf{Ne pas estimer la douleur.} Le champ ne contient qu'une valeur chiffrée donnée par le patient. S'il en cite plusieurs, on retient celle de sa douleur principale. \og J'ai très mal \fg{} donne \texttt{null}, et \og je n'ai pas mal, zéro \fg{} donne \texttt{0}.
+  \item \textbf{Ne pas réécrire l'identité.} Elle est recopiée depuis la lecture de la pièce, et l'âge est calculé par le programme. Un champ illisible vaut \texttt{null}.
+  \item \textbf{Respecter le format.} Tous les champs sont présents, même lorsqu'ils valent \texttt{null}, et le niveau d'urgence fait partie de la liste autorisée.
 \end{itemize}
 
-Le niveau d'urgence, de 1 (le plus urgent) à 5 (le moins urgent), n'est qu'une \textbf{suggestion}. Il est toujours validé par l'infirmier, qui dispose d'éléments que le système n'a pas, comme les constantes vitales et l'examen du patient. Le discours seul ne suffit donc pas toujours à déterminer ce niveau, en particulier pour distinguer des niveaux voisins. Le niveau 1 fait partie des valeurs possibles, mais il n'est pas représenté dans notre jeu de données.
+Le niveau d'urgence, de 1 (le plus urgent) à 5 (le moins urgent), n'est qu'une \textbf{suggestion}. Il est toujours validé par l'infirmier, qui dispose d'éléments que le système n'a pas, comme les constantes vitales et l'examen du patient. Le discours seul ne suffit pas toujours à choisir entre deux niveaux voisins.
 
 \subsection{Exemple}
 
-Le script suivant est celui d'un patient commun du jeu de données (\texttt{p02}), dans sa version française :
+Voici le texte d'un patient commun du jeu de données (\texttt{p02}), dans sa version française :
 
 \begin{quote}
 \og Bonjour, depuis hier soir j'ai très mal au ventre, surtout en bas à droite, et ça m'a réveillée plusieurs fois pendant la nuit. Ce matin j'ai vomi deux fois et j'avais trente-huit cinq de fièvre quand j'ai pris ma température chez moi. La douleur est à sept sur dix, elle augmente dès que je marche ou que je tousse. Je suis allergique à la pénicilline, mais à rien d'autre. Je ne prends aucun médicament en ce moment. \fg{}
 \end{quote}
 
-En l'associant à une identité fictive, la fiche attendue est :
+Associé à une identité fictive, il donne la fiche attendue suivante :
 
 \begin{small}
 \begin{verbatim}
@@ -242,14 +259,14 @@ depuis la veille au soir (7/10), vomissements et fièvre à 38,5. Allergie
 \end{verbatim}
 \end{small}
 
-Le résumé est coupé ici sur plusieurs lignes pour la lisibilité. L'âge qu'il mentionne est celui transmis au modèle par le programme. Le sexe n'est pas transmis. La patiente déclare ne prendre aucun médicament, d'où la liste vide. Si elle n'en avait pas parlé, \texttt{traitements} vaudrait \texttt{null}, affiché \og non renseigné \fg{} dans la fiche. Le niveau 3A correspond à la référence synthétique de cet exemple.
+Le résumé est coupé sur plusieurs lignes pour la lisibilité. L'âge qu'il mentionne est celui que le programme transmet au modèle. Le sexe, lui, n'est pas transmis : \og patiente \fg{} se déduit du discours (\og réveillée \fg{}). La patiente dit ne prendre aucun médicament, d'où la liste vide. Si elle n'en avait pas parlé, \texttt{traitements} vaudrait \texttt{null}, affiché \og non renseigné \fg{} sur la fiche.
 
 % ===============================================================
 \section{Modèles et implémentation}
 \label{sec:modeles}
 % ===============================================================
 
-Le pipeline assemble quatre modèles pré-entraînés, un par tâche. Ils sont choisis selon cinq critères : couverture des quatre langues, adéquation à la tâche, exécution sur le GPU T4 de Google Colab (environ 15\,Go de mémoire utilisable), poids téléchargeables et licence compatible avec un projet pédagogique. Des poids exécutables localement sont importants ici : en usage réel, la voix et l'identité d'un patient ne devraient pas être envoyées à un service externe.
+Le pipeline assemble quatre modèles pré-entraînés, un par tâche. Nous les avons choisis selon cinq critères : prise en charge des quatre langues, adaptation à la tâche, exécution sur le GPU T4 gratuit de Google Colab (environ 15\,Go de mémoire), poids téléchargeables et licence compatible avec un projet pédagogique. Pouvoir exécuter les modèles localement compte aussi : en usage réel, la voix et l'identité d'un patient ne devraient pas être envoyées à un service externe.
 
 \begin{table}[H]
   \centering
@@ -258,61 +275,120 @@ Le pipeline assemble quatre modèles pré-entraînés, un par tâche. Ils sont c
     \hline
     Tâche & Modèle retenu & Paramètres & Mémoire (poids) & Licence \\
     \hline
-    ASR & Whisper large-v3-turbo & 0,8 milliard & 1,6\,Go & MIT \\
+    Transcription & Whisper large-v3-turbo & 0,8 milliard & 1,6\,Go & MIT \\
     Traduction & NLLB-200 distillé & 0,6 milliard & 1,2\,Go & CC-BY-NC \\
-    VLM & Qwen2.5-VL-3B-Instruct & environ 4 milliards & 8\,Go & Qwen Research \\
-    LLM & Qwen2.5-7B-Instruct & 7,6 milliards & 4 à 5\,Go & Apache 2.0 \\
+    Lecture de la pièce & Qwen2.5-VL-3B-Instruct & 3,8 milliards & 8\,Go & Qwen Research \\
+    Rédaction de la fiche & Qwen2.5-7B-Instruct & 7,6 milliards & 4 à 5\,Go & Apache 2.0 \\
     \hline
   \end{tabular}
-  \caption{Modèles retenus. La mémoire est une estimation pour les poids seuls (16 bits, 4 bits pour le LLM), à confirmer par la mesure.}
+  \caption{Modèles retenus. Qwen2.5-VL-3B compte 3,8 milliards de paramètres en incluant sa partie qui traite l'image. La mémoire est estimée pour les poids seuls (16 bits, 4 bits pour le LLM). Mesures au pic : 1,69\,Go pour Whisper (section~\ref{sec:eval-whisper}) et 7,25\,Gio (environ 7,8\,Go) pendant la lecture de la pièce dans le test intégré (section~\ref{sec:eval-integre}).}
   \label{tab:modeles}
 \end{table}
 
 \subsection{Reconnaissance vocale : Whisper}
 
-Whisper~\cite{whisper} est un modèle encodeur-décodeur de type Transformer : l'encodeur traite le spectrogramme de l'audio et le décodeur génère le texte mot à mot. Nous l'avons retenu car il \textbf{détecte la langue et transcrit avec un seul modèle}, ce qui correspond exactement aux deux sorties attendues de ce module, et qu'il couvre nos quatre langues.
+Whisper~\cite{whisper} est un Transformer encodeur-décodeur, entraîné sur environ 5 millions d'heures d'audio transcrit, dont une grande partie transcrite automatiquement (version v3). Nous l'avons retenu car il \textbf{détecte la langue et transcrit avec un seul modèle}, ce qui correspond exactement aux deux sorties attendues, et il couvre nos quatre langues.
 
-La version large-v3-turbo~\cite{whisperturbo} ramène le nombre de couches du décodeur de 32 à 4. Nous la comparons à Whisper small (0,24 milliard de paramètres) sur les audios de validation. Le module rééchantillonne à 16\,kHz et active le mode long de Whisper pour les extraits dépassant 30 secondes.
+\paragraph{Fonctionnement.} L'audio, échantillonné à 16\,kHz, est découpé en fenêtres de 30\,s. Chaque fenêtre est transformée en spectrogramme log-Mel : une image de 128 bandes de fréquence, sur l'échelle Mel qui imite la perception humaine, par 3\,000 pas de temps de 10\,ms. L'\textbf{encodeur} (32 couches d'attention) transforme ce spectrogramme en une suite de vecteurs qui résument le son. Le \textbf{décodeur} écrit ensuite le texte de façon autorégressive : il prédit un jeton (un morceau de mot), l'ajoute à sa sortie, puis prédit le suivant. À chaque pas, il consulte les vecteurs de l'encodeur par attention croisée. Les premiers jetons du décodeur sont des jetons spéciaux qui fixent la tâche. Le premier indique la langue : pour la détecter, nous ne générons que ce jeton et retenons la langue la plus probable, à partir des 30 premières secondes. La transcription est ensuite générée en imposant cette langue, avec un décodage glouton (le jeton le plus probable à chaque pas). Au-delà de 30\,s, Whisper enchaîne les fenêtres en s'appuyant sur les horodatages qu'il prédit.
 
-\textbf{Limites.} Whisper peut produire des mots qui n'ont pas été prononcés ou des répétitions, et ses auteurs déconseillent son emploi dans des contextes de décision à haut risque~\cite{whisperturbo}. Une hallucination pourrait ajouter un symptôme. La transcription d'origine est conservée pour l'évaluation (WER), mais elle ne figure pas dans la fiche finale : le soignant ne peut donc pas y repérer lui-même une telle erreur.
+La version large-v3-turbo~\cite{whisperturbo} garde l'encodeur complet de large-v3 mais réduit le décodeur de 32 à 4 couches, puis est réentraînée. Comme le décodeur est appelé une fois par jeton, alors que l'encodeur ne l'est qu'une fois par fenêtre, c'est lui qui coûte le plus cher. Cela explique que turbo soit plus rapide que la version small (0,24 milliard de paramètres, 12 couches de décodeur), à laquelle nous le comparons, bien qu'il soit plus gros.
+
+\textbf{Limites.} Whisper peut écrire des mots qui n'ont pas été prononcés, et ses auteurs déconseillent de l'utiliser pour des décisions à haut risque~\cite{whisperturbo}. Une telle erreur pourrait ajouter un symptôme. Or la transcription n'apparaît pas sur la fiche finale : le soignant ne peut donc pas repérer lui-même l'erreur.
 
 \subsection{Traduction : NLLB-200}
 
-NLLB-200~\cite{nllb} est un modèle encodeur-décodeur spécialisé dans la traduction entre environ 200 langues. La version distillée à 600 millions de paramètres traduit directement vers le français en fixant le jeton de langue cible \texttt{fra\_Latn}. Lorsque la langue détectée est le français, la transcription est transmise directement au modèle médical.
+NLLB-200~\cite{nllb} est un modèle spécialisé dans la traduction entre environ 200 langues. Quand le patient parle français, la transcription est transmise directement à l'étape suivante.
 
-NLLB étant conçu pour traduire une phrase à la fois, la transcription est découpée en phrases. L'inconvénient est la perte du contexte entre elles.
+\paragraph{Fonctionnement.} NLLB est lui aussi un Transformer encodeur-décodeur. Un jeton de langue source (par exemple \texttt{spa\_Latn} pour l'espagnol) est placé devant la phrase, que l'encodeur transforme en vecteurs. Le décodeur commence par le jeton de langue cible, que nous imposons à \texttt{fra\_Latn}, puis génère la traduction jeton par jeton, de façon gloutonne. La version que nous utilisons (600 millions de paramètres) est \textbf{distillée} : ce petit modèle a été entraîné à reproduire les traductions du grand modèle NLLB-200 (54,5 milliards de paramètres), ce qui garde une bonne partie de sa qualité pour un coût bien moindre.
 
-\textbf{Limites.} Les auteurs indiquent que NLLB n'est pas destiné aux textes spécialisés, \textbf{notamment médicaux}~\cite{nllbcard}. C'est la principale réserve sur ce choix. Elle est en partie atténuée par la nature de nos textes, des paroles de patients en langage courant, mais une erreur sur une négation ou un médicament resterait grave.
+NLLB a été entraîné sur des phrases isolées. Nous découpons donc la transcription en phrases, en coupant après les points, points d'exclamation et points d'interrogation. L'inconvénient est que chaque phrase est traduite sans tenir compte des autres : un pronom ou une ellipse peut alors être mal compris.
+
+\textbf{Limites.} Les auteurs indiquent que NLLB n'est pas prévu pour les textes spécialisés, \textbf{notamment médicaux}~\cite{nllbcard}. C'est notre principale réserve sur ce choix. Nos textes sont des paroles de patients en langage courant, ce qui limite le risque. Mais une erreur sur une négation ou un nom de médicament resterait grave.
 
 \subsection{Lecture de la pièce d'identité : Qwen2.5-VL}
 
-Un modèle vision-langage (VLM) reçoit une image et une consigne. Il repère les libellés de la pièce et associe chaque valeur au champ correspondant. Le module attend trois champs en JSON : nom, prénom et date de naissance. Le test intégré utilise le prompt de référence en français. L'évaluation du module compare cette référence à trois variantes, dont une consigne anglaise qui explicite les libellés des dix types de pièces (section~\ref{sec:eval-identite}).
+Un modèle vision-langage (VLM) reçoit une image et une consigne écrite. Il repère les libellés de la pièce (\og Nom \fg{}, \og Date de naissance \fg{}, etc.) et renvoie les valeurs correspondantes. Nous lui demandons trois champs en JSON : nom, prénom et date de naissance. Nous avons comparé plusieurs consignes (section~\ref{sec:eval-identite}). Le test intégré en utilise deux : la consigne française de référence et une consigne anglaise qui décrit les libellés de chacun des dix types de pièces (section~\ref{sec:eval-integre}).
 
-Qwen2.5-VL~\cite{qwen25vl} a été retenu pour ses capacités de lecture de documents et de sortie structurée. Sa version 3B obtient 93,9 sur DocVQA, contre 91,6 pour InternVL2.5-4B~\cite{qwenvlcard}, et tient sur un T4. Une alternative plus récente, Qwen3-VL-4B, a une licence plus permissive (Apache 2.0) et annonce une reconnaissance de texte étendue à 32 langues. Elle constitue la première alternative à tester si les résultats sont insuffisants.
+\paragraph{Fonctionnement.} Qwen2.5-VL~\cite{qwen25vl} associe un encodeur d'images et un modèle de langue. L'encodeur est un Transformer de vision (ViT) : l'image est découpée en carrés de $14 \times 14$ pixels, chacun transformé en vecteur, puis traités ensemble par attention. Les carrés voisins sont ensuite regroupés par quatre : chaque jeton visuel représente ainsi une zone de $28 \times 28$ pixels. Contrairement à beaucoup de modèles qui redimensionnent toutes les images à une taille fixe, Qwen2.5-VL garde la résolution d'origine. Le nombre de jetons dépend donc de la taille de l'image : nous le limitons à 1\,280 jetons (environ 1 million de pixels) pour tenir sur le T4. Ces jetons visuels sont placés avant la consigne, et le modèle de langue (Qwen2.5-3B) génère la réponse JSON de façon gloutonne, en 128 jetons au plus. Une résolution trop faible rend les petits caractères illisibles : c'est pourquoi nous avons fait un essai avec un nombre de jetons plus élevé sur les passeports russes (section~\ref{sec:eval-identite}).
 
-\textbf{Limites.} Un VLM peut produire un nom plausible mais faux, sans le signaler. Les documents de MIDV-2020 en alphabet non latin sont un risque supplémentaire. Une lecture de la zone MRZ, dont les chiffres de contrôle permettent de détecter une erreur, est envisagée en complément pour les passeports. La licence de la version 3B limite son usage à la recherche et à l'évaluation.
+Qwen2.5-VL est réputé pour la lecture de documents et les sorties structurées. Sa version 3B obtient 93,9 sur le banc d'essai DocVQA, contre 91,6 pour InternVL2.5-4B~\cite{qwenvlcard}, et tient sur un T4. Le plus récent Qwen3-VL-4B, sous licence plus permissive (Apache 2.0), serait la première alternative à essayer.
 
-\subsection{Génération de la fiche : Qwen2.5}
+\textbf{Limites.} Un VLM peut renvoyer un nom plausible mais faux, sans le signaler. Les pièces en alphabet non latin sont un risque supplémentaire. Pour les passeports, lire aussi la zone MRZ, qui contient des chiffres de contrôle, permettrait de détecter certaines erreurs. Enfin, la licence de la version 3B limite son usage à la recherche.
 
-Le LLM reçoit le texte français et l'âge, et produit la fiche médicale (étape~3 du tableau~\ref{tab:etapes}). Qwen2.5-7B-Instruct~\cite{qwen25} a été retenu parce qu'il prend en charge le français, que ses auteurs mettent en avant la \textbf{génération de sorties structurées, en particulier en JSON}~\cite{qwencard}, et que sa licence Apache 2.0 est permissive. Quantifié en 4 bits, il tient sur un T4.
+\subsection{Rédaction de la fiche : Qwen2.5}
 
-Le LLM extrait les informations du discours et produit un résumé. Le programme transmet uniquement le texte français et l'âge au LLM, puis insère l'identité et la langue dans la fiche finale. L'inférence utilise NF4 en 4 bits, une génération déterministe et le prompt V2 retenu sur validation. Pydantic valide les champs et signale une erreur quand la sortie ne respecte pas le contrat.
+Le LLM reçoit uniquement le texte français et l'âge, et produit la fiche médicale (étape~3). Le programme ajoute ensuite l'identité et la langue. Nous avons retenu Qwen2.5-7B-Instruct~\cite{qwen25} car il gère bien le français, ses auteurs mettent en avant la \textbf{génération de JSON}~\cite{qwencard}, et sa licence Apache 2.0 est permissive. Nous utilisons la consigne V2, choisie sur la validation (section~\ref{sec:eval-fiche}).
 
-\textbf{Limites.} La validation du JSON vérifie le format et les valeurs autorisées. Le contenu peut toujours inventer ou omettre des informations, notamment confondre \texttt{null} et \texttt{[]}.
+\paragraph{Fonctionnement.} Contrairement aux trois modèles précédents, Qwen2.5 est un Transformer \textbf{décodeur seul} : la consigne, le texte du patient et la réponse forment une seule suite de jetons. Le modèle lit la consigne et le texte, puis génère la fiche jeton par jeton, chaque jeton étant prédit à partir de tous les précédents. La consigne est mise en forme avec le modèle de conversation de Qwen (message système, puis message utilisateur), car c'est le format sur lequel la version \textit{Instruct} a été entraînée à suivre des instructions. La génération est gloutonne (au plus 512 jetons) : un même texte donne donc toujours la même fiche.
+
+En 16 bits, les poids occuperaient environ 15\,Go, soit toute la mémoire du T4. Nous les \textbf{quantifions en 4 bits} au format NF4~\cite{qlora} (bibliothèque bitsandbytes). Chaque poids est remplacé par l'un de 16 niveaux possibles, répartis selon une loi normale, car les poids d'un réseau suivent à peu près cette loi. Les calculs restent faits en 16 bits : les poids sont décompressés au moment où ils servent. La mémoire tombe à 4 à 5\,Go, au prix d'une légère perte de précision que nous n'avons pas mesurée.
+
+\textbf{Limites.} La vérification du JSON contrôle le format et les valeurs autorisées, pas le contenu. Le modèle peut toujours inventer ou oublier une information, ou confondre \texttt{null} et \texttt{[]}.
 
 \subsection{Pourquoi quatre modèles plutôt qu'un seul ?}
 
-Un modèle multimodal unique, traitant l'audio et l'image, simplifierait l'architecture. Nous préférons un assemblage pour trois raisons. Chaque sortie intermédiaire est \textbf{vérifiable} et évaluable séparément, ce qui permet de localiser l'origine d'une erreur. Chaque modèle peut être \textbf{remplacé} sans toucher aux autres. Enfin, des modèles de taille modérée, chargés si besoin l'un après l'autre, tiennent sur un GPU gratuit. La contrepartie est la \textbf{propagation des erreurs} : un mot mal transcrit peut être mal traduit, puis fausser la fiche. Nous la mesurerons en remplaçant tour à tour chaque sortie par sa référence.
+Un seul modèle traitant à la fois l'audio et l'image simplifierait l'architecture. Nous avons préféré un assemblage pour trois raisons. Chaque sortie intermédiaire est \textbf{vérifiable}, ce qui permet de savoir quelle étape a fait une erreur. Chaque modèle peut être \textbf{remplacé} sans toucher aux autres. Enfin, des modèles de taille modérée, chargés l'un après l'autre, tiennent sur un GPU gratuit.
+
+La contrepartie est la \textbf{propagation des erreurs} : un mot mal transcrit peut être mal traduit, puis fausser la fiche. Nous l'avons mesurée dans le test intégré en remplaçant la transcription, puis la traduction, par leur référence (section~\ref{sec:eval-integre}). Nous n'avons pas encore fait de même pour l'identité.
 
 \subsection{Coûts}
 
-Les quatre modèles sont utilisés sans fine-tuning et le pipeline n'appelle pas d'API payante. Les poids cumulés sont estimés à 15--16\,Go, auxquels s'ajoute la mémoire de calcul. Le programme charge donc un modèle à la fois et le libère avant l'étape suivante. Cela réduit le pic de VRAM et augmente la latence liée aux rechargements.
+Les quatre modèles sont utilisés sans entraînement supplémentaire, et le pipeline n'appelle aucune API payante. Les poids cumulés représentent environ 15 à 16\,Go, sans compter la mémoire de calcul. Le programme charge donc un modèle à la fois et le libère avant l'étape suivante. La mémoire utilisée reste ainsi limitée, mais chaque rechargement allonge le temps de traitement.
 
+\subsection{Livrable et démonstration}
+\label{sec:livrable}
+
+\begin{sloppypar}
+Le code est disponible sur \href{https://github.com/amine-e2r/MediVoice}{\texttt{github.com/amine-e2r/MediVoice}}. Le module \texttt{medivoice/pipeline.py} relie les quatre modèles. Le livrable technique est le notebook Colab \texttt{MediVoice\_Colab.ipynb}, autonome (il clone le dépôt et contient les données de démonstration) et commenté étape par étape. Il traite un cas de validation, qui associe un audio espagnol (\texttt{p26\_es}) à une pièce fictive de même sexe. Il affiche la transcription, sa traduction, la fiche finale et les temps de chaque étape, puis exporte un PDF (figure~\ref{fig:fiche-pdf}). Il a été exécuté en entier sur le GPU T4 de Colab, et ses sorties sont enregistrées. Il permet aussi de relancer le test intégré (section~\ref{sec:eval-integre}) et d'ouvrir une interface Gradio, qui affiche la fiche et le JSON.
+\end{sloppypar}
+
+\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.55\textwidth]{img/fiche_exemple.png}}
+  \caption{Fiche PDF produite par le pipeline complet pour le cas de démonstration \texttt{p26\_es} (exécution du notebook sur T4, données fictives). Le nom, le prénom et le niveau FRENCH sont erronés.}
+  \label{fig:fiche-pdf}
+\end{figure}
+
+\paragraph{Ce que montre cette fiche.} Nous avons gardé cette exécution telle quelle, car elle illustre bien les forces et les limites du prototype. La transcription (WER de 1,6\,\%) et la traduction (46,0 BLEU, 69,3 chrF) sont fidèles, et la douleur, l'allergie et les deux traitements sont exacts. En revanche, trois erreurs apparaissent :
+\begin{itemize}
+  \item \textbf{Identité.} La date de naissance est juste, mais Qwen2.5-VL place le nom et le prénom dans le champ \og nom \fg{} (\og Česko Šačir \fg{}, avec un \og C \fg{} mal accentué) et recopie le sexe, \og M \fg{}, comme prénom. La réponse est un JSON valide : la vérification du format ne peut pas détecter une erreur de contenu.
+  \item \textbf{Symptômes.} La faiblesse de la jambe gauche, pourtant présente dans la traduction, est oubliée par le LLM.
+  \item \textbf{Niveau d'urgence.} Pour ce tableau évocateur d'un accident vasculaire cérébral, la référence est 2 et le modèle propose 3A : c'est un sous-triage, conforme au biais mesuré sur le test (section~\ref{sec:eval-fiche}).
+\end{itemize}
+
+Lors d'un essai préliminaire, où la transcription et la traduction étaient remplacées par les textes de référence, la même pièce avait été lue correctement (nom \og Ćesko \fg{}, prénom \og Šačir \fg{}). Le code, la consigne et l'image sont identiques et le décodage est glouton : l'écart vient donc de l'environnement d'exécution. Nous soupçonnons le prétraitement des images, que la version de \texttt{transformers} utilisée pour le notebook remplace par une implémentation \og rapide \fg{} pouvant modifier légèrement les sorties, mais nous ne l'avons pas vérifié. La lecture d'identité est donc fragile, même sur une image nette. Cela confirme que l'identité doit être relue par le soignant, et qu'un contrôle croisé avec la MRZ ou l'affichage de l'image à côté de la fiche serait nécessaire.
+
+% ===============================================================
 \section{Évaluations et résultats}
+\label{sec:eval}
+% ===============================================================
+
+Nous évaluons d'abord chaque module séparément, sur les données de validation, pour faire nos choix. Puis nous faisons tourner la chaîne complète sur huit cas de test.
 
 \subsection{Reconnaissance vocale}
+\label{sec:eval-whisper}
 
-Les résultats sauvegardés portent sur 20 voix synthétiques de validation (cinq par langue) sur Tesla T4. Le WER et le CER comptent les substitutions, suppressions et insertions de mots et de caractères. La normalisation harmonise notamment les nombres et retire certaines hésitations. Le facteur temps réel (RTF) rapporte le temps de calcul à la durée audio.
+Nous comparons Whisper large-v3-turbo et Whisper small sur les 20 audios de validation (cinq par langue), sur le GPU T4 de Colab.
+
+\paragraph{Métriques.} La transcription est comparée au texte lu, à l'aide de trois mesures.
+
+\begin{itemize}
+  \item \textbf{WER} (\textit{Word Error Rate}, taux d'erreur sur les mots). On aligne la transcription sur la référence mot à mot, puis on compte les erreurs :
+  \[
+    \mathrm{WER} = \frac{S + D + I}{N},
+  \]
+  où $S$ est le nombre de mots remplacés, $D$ le nombre de mots oubliés, $I$ le nombre de mots ajoutés et $N$ le nombre de mots de la référence. Un WER de 0\,\% correspond à une transcription parfaite.
+  \item \textbf{CER} (\textit{Character Error Rate}). C'est la même formule, appliquée aux caractères. Il est moins sévère pour une faute d'orthographe sur un mot long : \og ébuprofène \fg{} pour \og ibuprofène \fg{} compte pour un mot faux, mais un seul caractère faux.
+  \item \textbf{RTF} (\textit{Real-Time Factor}). C'est le temps de calcul divisé par la durée de l'audio :
+  \[
+    \mathrm{RTF} = \frac{\mbox{temps de calcul}}{\mbox{durée de l'audio}}.
+  \]
+  Un RTF de 0,04 signifie qu'un audio de 30\,s est traité en 1,2\,s environ. Le temps de chargement du modèle n'est pas compté.
+\end{itemize}
+
+Les scores sont calculés sur l'ensemble des audios : on additionne toutes les erreurs et tous les mots avant de diviser. Un audio long compte donc davantage qu'un audio court.
+
+Avant le calcul, on retire la casse et la ponctuation de la référence comme de la transcription : c'est le \textbf{WER simple}. Le \textbf{WER normalisé} écrit en plus les chiffres en lettres (\og 8/10 \fg{} devient \og huit sur dix \fg{}) et retire les hésitations (\og euh \fg{}). Nos références sont en effet écrites en toutes lettres, alors que Whisper écrit souvent des chiffres : sans cette étape, \og 8 \fg{} pour \og huit \fg{} compterait comme une erreur.
 
 \begin{table}[H]
   \centering
@@ -323,47 +399,97 @@ Les résultats sauvegardés portent sur 20 voix synthétiques de validation (cin
     Langue correcte & 20/20 & 20/20 \\
     WER normalisé & 1,8\,\% & 4,8\,\% \\
     CER normalisé & 0,9\,\% & 2,5\,\% \\
-    Temps moyen, modèle chargé & 1,09\,s & 1,77\,s \\
+    Temps moyen par audio (modèle chargé) & 1,09\,s & 1,77\,s \\
     RTF & 0,04 & 0,06 \\
-    Pic mémoire rapporté & 1,69\,Go & 0,58\,Go \\
+    Pic mémoire & 1,69\,Go & 0,58\,Go \\
     \hline
   \end{tabular}
-  \caption{Évaluation Whisper sur les voix synthétiques de validation.}
+  \caption{Évaluation de Whisper sur les 20 audios de validation}
+  \label{tab:whisper}
 \end{table}
 
-Nous retenons large-v3-turbo pour son WER et sa latence. L'examen des transcriptions révèle qu'un WER faible peut masquer des écarts importants. Par exemple, \og six bouffées \fg{} a été transcrit \og si bouffé \fg{}, et le \og non \fg{} de \texttt{p39\_it} est absent de la transcription. La contribution respective d'XTTS et de Whisper à cette dernière omission reste incertaine.
+Les deux modèles reconnaissent toujours la langue. Large-v3-turbo fait près de trois fois moins d'erreurs et il est aussi plus rapide : nous le retenons. En relisant les transcriptions, nous avons toutefois constaté qu'un WER faible peut cacher des erreurs graves. Par exemple, \og six bouffées \fg{} a été transcrit \og si bouffé \fg{}, et un \og non \fg{} a disparu dans \texttt{p39\_it}. Pour ce dernier, nous ne savons pas si l'erreur vient de la voix de synthèse ou de Whisper.
+
+\retenir{La transcription est très fiable (1,8\,\% de mots erronés), mais une seule erreur, comme une négation perdue, peut changer le sens médical.}
 
 \subsection{Fiche médicale}
+\label{sec:eval-fiche}
 
-Quatre prompts ont été évalués. V1 décrit la tâche et le JSON. V2 précise les types, les valeurs manquantes, les négations et les catégories FRENCH. V3 ajoute des exemples auxquels il manque le champ résumé. V4 corrige ces exemples. Sur les quinze scénarios communs de validation qui excluent les patients utilisés comme exemples, V2 atteint 100\,\% de JSON valides et 33,33\,\% d'accord FRENCH, contre 80\,\% et 26,67\,\% pour V4. V2 est retenu pour la robustesse du format et les scores d'extraction.
+Pour isoler ce module, nous donnons au LLM les textes français de référence, sans passer par Whisper ni NLLB. Nous avons testé quatre versions de la consigne :
+\begin{itemize}
+  \item \textbf{V1} décrit la tâche et le format JSON ;
+  \item \textbf{V2} ajoute des règles précises : type de chaque champ, valeurs manquantes, négations et description des niveaux FRENCH ;
+  \item \textbf{V3} ajoute cinq exemples de fiches, auxquels manquait par erreur le résumé ;
+  \item \textbf{V4} corrige ces exemples.
+\end{itemize}
 
-Le test médical historique a été réalisé sur 24 scénarios distincts après exclusion de \texttt{p01}, utilisé lors des premiers essais, et déduplication des textes français. Le LLM reçoit les transcriptions françaises de référence et un âge non renseigné.
+Les cinq patients servant d'exemples sont retirés de l'évaluation, qui porte donc sur les quinze scénarios de validation restants. V2 produit 100\,\% de JSON valides et trouve le bon niveau FRENCH dans 33\,\% des cas, contre 80\,\% et 27\,\% pour V4. Sur 15 scénarios, cet écart de niveau FRENCH ne représente qu'un cas (5 contre 4) : les exemples n'améliorent donc pas les résultats, sans que l'on puisse conclure à une dégradation. En revanche, V4 produit trois JSON invalides sur quinze, ce qui suffit à écarter cette consigne : nous retenons V2, plus courte et plus robuste.
+
+Nous avons ensuite évalué V2 une seule fois sur le test. Nous avons retiré \texttt{p01}, utilisé lors de nos premiers essais, ainsi que les doublons : un patient commun a le même texte français dans les quatre langues. Il reste 24 scénarios distincts. L'âge n'est pas fourni au LLM dans cette expérience, alors qu'il l'est dans le pipeline : pour le niveau d'urgence, ces résultats ne sont donc pas strictement comparables à ceux du test intégré, où l'âge peut influencer la gravité estimée.
 
 \begin{table}[H]
   \centering
   \begin{tabular}{lr}
     \hline
-    Mesure & Test V2 \\
+    Mesure & Test, consigne V2 \\
     \hline
-    JSON et schéma valides & 100\,\% \\
+    JSON valides & 100\,\% \\
     Douleur exacte & 100\,\% \\
     Allergies exactes & 95,83\,\% \\
     Traitements exacts & 75,00\,\% \\
-    F1 micro exact des symptômes & 48,57\,\% \\
-    Accord FRENCH & 20,83\,\% \\
+    F1 des symptômes (libellés identiques) & 48,57\,\% \\
+    Niveau FRENCH exact & 20,83\,\% \\
     Sous-triage / sur-triage & 45,83\,\% / 33,33\,\% \\
-    Temps moyen & 8,95\,s \\
+    Temps moyen par fiche (modèle chargé) & 8,95\,s \\
     \hline
   \end{tabular}
-  \caption{Résultats sauvegardés du module médical au niveau texte.}
+  \caption{Module de rédaction de la fiche sur les 24 scénarios de test}
+  \label{tab:fiche-test}
 \end{table}
 
-Le F1 compare les libellés de symptômes après une normalisation simple. Il peut pénaliser des synonymes tels que \og vision double \fg{} et \og diplopie \fg{}. Certains symptômes sont aussi réellement omis. Les quatre scénarios synthétiques de niveau 2 ont été sous-triés et les sorties se concentrent sur les niveaux 3B et 4. Le format est robuste sur ce test, mais l'urgence prédite reste trop peu fiable pour guider une décision clinique.
+Le format est très robuste et la douleur et les allergies sont presque toujours justes. Les traitements le sont moins. Le F1 des symptômes combine les symptômes oubliés et les symptômes en trop. Il ne compte juste qu'un libellé identique à la référence, et pénalise donc des synonymes comme \og vision double \fg{} et \og diplopie \fg{}. Certains symptômes sont aussi réellement oubliés.
 
-\subsection{Extraction d'identité sur les pièces MIDV-2020}
+\paragraph{Niveau d'urgence.} Nous parlons de \textbf{sous-triage} quand le niveau proposé est moins urgent que la référence, ce qui est le cas le plus dangereux, et de \textbf{sur-triage} dans le cas inverse. Comme les cinq niveaux sont presque également représentés dans le test, un score d'environ 20\,\% ne veut rien dire en lui-même. Nous comparons donc le modèle à deux repères sans intelligence : un tirage au hasard parmi les cinq niveaux, et une règle qui répond toujours 3B, le niveau du milieu (tableau~\ref{tab:french-reperes}). Nous ajoutons deux mesures qui tiennent compte de l'ordre des niveaux : l'écart moyen, en nombre de niveaux, entre la réponse et la référence, et le \textbf{kappa pondéré}. Ce dernier mesure l'accord en retirant la part due au hasard : 0 signifie pas mieux que le hasard, 1 un accord parfait, et une erreur de deux niveaux pèse deux fois plus qu'une erreur d'un niveau.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lccc}
+    \hline
+    Mesure & Modèle (V2) & Hasard & Toujours 3B \\
+    \hline
+    Niveau exact & 20,83\,\% & 20,00\,\% & 20,83\,\% \\
+    Sous-triage & 45,83\,\% & 38,33\,\% & 37,50\,\% \\
+    Sur-triage & 33,33\,\% & 41,67\,\% & 41,67\,\% \\
+    Écart moyen (en niveaux) & 0,92 & 1,58 & 1,17 \\
+    Kappa pondéré & 0,28 & 0 & 0 \\
+    \hline
+  \end{tabular}
+  \caption{Niveau d'urgence sur les 24 scénarios de test, comparé à deux repères triviaux. Les valeurs du hasard sont des espérances.}
+  \label{tab:french-reperes}
+\end{table}
+
+En accord exact, le modèle \textbf{ne fait pas mieux que le hasard} ni que la règle \og toujours 3B \fg{}. Il capte un peu mieux l'ordre des niveaux : ses erreurs sont plus proches de la référence et son kappa pondéré est positif, mais faible. Surtout, il sous-trie plus souvent que les deux repères : ses erreurs vont plutôt dans le sens dangereux. La matrice de confusion (figure~\ref{fig:confusion}) le montre clairement. Le modèle ne propose \textbf{jamais le niveau 2} : les quatre patients de niveau 2, les plus urgents du test, sont tous sous-triés (deux en 3A, deux en 3B). Il répond 3B dans 13 cas sur 24, et 3B ou 4 dans 21 cas sur 24. Il semble donc choisir par défaut un niveau intermédiaire plutôt que de raisonner sur la gravité. Les niveaux extrêmes sont les plus touchés : quatre patients de niveau 5 sur cinq reçoivent un 4.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{evaluation/fiche/confusion_matrix_test.png}
+  \caption{Matrice de confusion du niveau FRENCH sur les 24 scénarios de test (consigne V2). Lignes : niveau de référence ; colonnes : niveau proposé. Le niveau 1 est absent du jeu de données.}
+  \label{fig:confusion}
+\end{figure}
+
+\retenir{Le LLM extrait bien les informations dites par le patient. En revanche, son niveau d'urgence n'est pas meilleur que le hasard en accord exact, et il sous-estime l'urgence plus souvent qu'une règle triviale : il ne doit pas servir à décider.}
+
+\subsection{Lecture des pièces d'identité}
 \label{sec:eval-identite}
 
-Les quatre prompts ont été comparés sur les mêmes 60 pièces de validation (six par type) avec la même révision de Qwen2.5-VL-3B-Instruct. L'inférence sur Tesla T4 utilise la précision FP16, sans échantillonnage, avec un budget de 1\,003\,520 pixels et un maximum de 128 jetons générés. Nous comparons le français de référence, une variante française qui sépare le premier et le second nom de famille dans le JSON, un prompt anglais général et ce même prompt anglais avec des règles par type. Les champs du prompt français à noms séparés sont ramenés au format commun avant la comparaison. Une identité complète est correcte lorsque les trois champs correspondent aux annotations.
+Nous avons comparé quatre consignes sur les 60 pièces de validation, avec le même modèle et les mêmes réglages :
+\begin{itemize}
+  \item \textbf{français de référence} ;
+  \item \textbf{français, noms séparés} : le premier et le second nom de famille sont demandés dans deux champs, puis réunis pour la comparaison ;
+  \item \textbf{anglais général} ;
+  \item \textbf{anglais par type} : la consigne anglaise, complétée par des règles propres à chacun des dix types de pièce.
+\end{itemize}
+Une identité est comptée exacte lorsque le nom, le prénom et la date de naissance correspondent tous les trois aux annotations.
 
 \begin{table}[H]
   \centering
@@ -372,18 +498,18 @@ Les quatre prompts ont été comparés sur les mêmes 60 pièces de validation (
     \hline
     Mesure & \shortstack{Français\\référence} & \shortstack{Français\\noms séparés} & \shortstack{Anglais\\général} & \shortstack{Anglais\\par type} \\
     \hline
-    Sorties acceptées par le schéma & 55 & 55 & 49 & 6 \\
+    Sorties au bon format & 55 & 55 & 49 & 6 \\
     Nom exact & 27 & 31 & 30 & 2 \\
     Prénom exact & 33 & 30 & 33 & 2 \\
     Date de naissance exacte & 55 & 31 & 49 & 6 \\
     Identité complète exacte & 25 & 7 & 28 & 2 \\
     \hline
   \end{tabular}
-  \caption{Résultats avec les parseurs du premier essai, en effectifs sur 60 pièces de validation.}
+  \caption{Premier essai : nombre de pièces correctes sur 60 (validation)}
   \label{tab:prompts-identite-brut}
 \end{table}
 
-La variante française à noms séparés renvoie 24 dates nulles pour des pièces dont la date était exacte avec la référence. Le prompt anglais par type produit 49 objets JSON dont la date de naissance, correcte mais recopiée dans le format imprimé, est rejetée par le schéma ISO. Nous avons rejoué les sorties enregistrées en convertissant les dates complètes reconnues vers le format ISO. La conversion ne complète pas une date partielle. Pour mesurer la sensibilité à la transcription, nous calculons aussi un score qui tolère les écarts de diacritiques latins dans les noms. La casse, l'ordre des composantes et les lettres cyrilliques restent évalués strictement.
+Ce premier essai sous-estimait la consigne anglaise par type. Elle lit bien les dates, mais les recopie telles qu'elles sont imprimées sur la pièce au lieu du format attendu (AAAA-MM-JJ) : 49 réponses étaient donc refusées. Nous avons ajouté au programme une conversion automatique des dates complètes vers ce format, puis recalculé les scores sur les réponses déjà enregistrées. Nous indiquons aussi un score qui tolère les erreurs d'accents dans les noms (\og e \fg{} pour \og é \fg{}, par exemple). La variante à noms séparés, elle, renvoie 24 dates vides, ce que la conversion ne peut pas corriger.
 
 \begin{table}[H]
   \centering
@@ -392,7 +518,7 @@ La variante française à noms séparés renvoie 24 dates nulles pour des pièce
     \hline
     Mesure & \shortstack{Français\\référence} & \shortstack{Français\\noms séparés} & \shortstack{Anglais\\général} & \shortstack{Anglais\\par type} \\
     \hline
-    Sorties acceptées par le schéma & 55 & 55 & 54 & 55 \\
+    Sorties au bon format & 55 & 55 & 54 & 55 \\
     Nom (strict / accents tolérés) & 27 / 35 & 31 / 36 & 33 / 39 & 38 / 44 \\
     Prénom (strict / accents tolérés) & 33 / 34 & 30 / 32 & 36 / 38 & 40 / 42 \\
     Date de naissance exacte & 55 & 31 & 54 & 55 \\
@@ -400,25 +526,38 @@ La variante française à noms séparés renvoie 24 dates nulles pour des pièce
     Identité complète (accents tolérés) & 33 & 14 & 37 & 42 \\
     \hline
   \end{tabular}
-  \caption{Rejeu après conversion des dates complètes en ISO, en effectifs sur les mêmes 60 pièces.}
+  \caption{Après conversion des dates : nombre de pièces correctes sur les mêmes 60 pièces}
   \label{tab:prompts-identite-iso}
 \end{table}
 
-Après conversion, l'anglais par type obtient 34/60 identités exactes, contre 25/60 pour la référence. Avec la même tolérance aux accents, les scores atteignent respectivement 42/60 (70\,\%) et 33/60 (55\,\%). Les deux prompts anglais passent de 2/6 à 5/6 sur les passeports grecs en comparaison stricte. Les cartes espagnoles restent à 3/6 : les règles corrigent une inversion de noms, tandis que des écarts de casse et d'accent subsistent. Le prompt par type récupère un passeport russe sur six, avec le prénom en cyrillique et sans patronyme, après conversion de la date.
+Avec la conversion des dates, la consigne anglaise par type devient la meilleure : 34 identités exactes sur 60, contre 25 pour la référence. En tolérant les accents, elle atteint 42 sur 60 (70\,\%), contre 33 (55\,\%). Les deux consignes anglaises lisent correctement 5 passeports grecs sur 6, contre 2 pour la référence. Sur les cartes espagnoles, les règles corrigent une inversion entre les noms, mais le score reste de 3 sur 6 à cause d'erreurs de majuscules et d'accents.
 
-Sur les six passeports russes, un essai séparé du prompt français avec un budget visuel plus élevé donne une identité exacte contre zéro à la résolution de référence. Les boucles d'exclamations persistent sur quatre pièces dans chaque configuration. Dans la comparaison principale, les mêmes cinq pièces (quatre russes et une lettone) produisent une suite d'exclamations avec chacun des quatre prompts.
+Les passeports russes, en cyrillique, restent le point faible. Pour quatre d'entre eux et pour un passeport letton, le modèle se bloque et répète des points d'exclamation, quelle que soit la consigne. La consigne par type obtient une réponse exploitable pour un seul passeport russe sur six. Un essai avec des images de meilleure résolution ne corrige pas ce blocage.
 
-Le prompt anglais par type associé à la conversion des dates est le candidat au test final. La mesure sur les 200 pièces du split test reste à réaliser.
+\retenir{La consigne anglaise par type, avec conversion des dates, donne le meilleur score sur la validation. Elle a été choisie et ajustée sur ces mêmes 60 pièces, et nous n'avons pas pu la mesurer sur les 200 pièces de test : ces scores sont donc probablement optimistes. Le test intégré (section~\ref{sec:eval-integre}) ne confirme d'ailleurs pas son avantage.}
 
-\subsection{Traduction et test multimodal}
+\subsection{Test de la chaîne complète}
+\label{sec:eval-integre}
 
-Le test intégré compare le prompt français de référence et le prompt anglais par type avec conversion des dates. Avec le prompt anglais, les sorties des premières étapes ont été sauvegardées puis le module médical a été relancé à partir de ces sorties. Les mesures globales de temps et de mémoire proviennent de l'exécution initiale.
+Pour finir, nous avons fait tourner la chaîne complète sur huit cas de test : deux audios par langue, venant de huit patients différents. Chacun est associé à une pièce de test de même sexe, chaque fois d'un type différent. Nous l'avons lancée avec deux consignes d'identité : le français de référence et l'anglais par type.
 
-Le script multimodal utilise huit audios du test, soit deux par langue, issus de huit patients distincts. Il apparie chacun à une pièce fictive de même sexe, provenant du split test et d'un type distinct. Il vérifie le JSON, la langue, les champs d'identité et les champs médicaux. Il mesure le WER simple, BLEU et chrF sur les traductions étrangères comparables, le F1 exact des symptômes et les effectifs de sous-triage, sur-triage et fiches indisponibles. Le temps total comprend les chargements et les libérations. Le pic de VRAM correspond au maximum de mémoire allouée par PyTorch.
+Pour savoir d'où viennent les erreurs, nous comparons le pipeline à deux contrôles, où une sortie automatique est remplacée par sa référence :
+\begin{itemize}
+  \item \textbf{NLLB sur le texte de référence} : NLLB traduit le texte exact lu par la voix, au lieu de la transcription de Whisper ;
+  \item \textbf{LLM sur le français de référence} : le LLM reçoit directement la traduction française de référence.
+\end{itemize}
+Dans les deux contrôles, le LLM reçoit le même âge que dans le pipeline. Lorsque la lecture de la pièce a échoué, il reçoit un âge non renseigné et produit quand même une fiche.
 
-Deux conditions de contrôle permettent d'étudier l'effet des entrées du LLM. La première traduit le texte source de référence avec NLLB. La seconde fournit directement le texte français de référence. Dans les deux conditions, le LLM reçoit le même âge que dans le pipeline lorsque l'identité est lisible. Pour les deux lectures d'identité qui échouent, les contrôles peuvent tout de même générer une fiche avec un âge non renseigné.
+\paragraph{Métriques de traduction.} Pour évaluer NLLB, nous comparons sa traduction à la traduction française de référence à l'aide de deux scores. Les deux vont de 0 à 100 : plus ils sont élevés, plus la traduction ressemble à la référence, et 100 correspond à une traduction identique.
+\begin{itemize}
+  \item \textbf{BLEU} compte les groupes de un à quatre mots consécutifs de la traduction qui apparaissent aussi dans la référence. Il pénalise aussi une traduction trop courte, qui pourrait sinon obtenir un bon score en omettant des passages. C'est un score exigeant : un synonyme ou un mot mal accordé compte comme une erreur.
+  \item \textbf{chrF} applique le même principe aux groupes de caractères plutôt qu'aux mots. Il est plus tolérant aux petites variations : \og douloureuse \fg{} au lieu de \og douloureux \fg{} partage la plupart de ses caractères avec la référence, alors que BLEU le compte comme un mot faux.
+\end{itemize}
+Comme pour le WER, les scores sont calculés sur l'ensemble des traductions plutôt que phrase par phrase. Ils mesurent une ressemblance de surface : une traduction correcte mais formulée autrement peut obtenir un score moyen.
 
-\paragraph{Résultats sur Colab.} Les huit langues sont détectées correctement. Le WER simple de Whisper est de 3,59\,\%. Sur les six audios étrangers, la traduction après Whisper obtient 35,05 BLEU et 62,69 chrF, contre 51,08 BLEU et 70,28 chrF lorsque NLLB reçoit le texte source de référence. Les deux scores diminuent lorsque NLLB reçoit une transcription automatique sur ce petit échantillon.
+\paragraph{Transcription et traduction.} La langue des huit audios est bien détectée. Le WER de Whisper vaut 3,59\,\% en version simple et 3,29\,\% en version normalisée. C'est plus que sur la validation (1,8\,\%), mais l'échantillon est très petit. Sur les six audios en langue étrangère, la traduction obtient 35,05 BLEU et 62,69 chrF à partir de la transcription de Whisper, contre 51,08 BLEU et 70,28 chrF à partir du texte de référence. Même peu nombreuses, les erreurs de transcription dégradent donc nettement la traduction.
+
+\paragraph{Identité.} Les deux consignes obtiennent 3 identités exactes sur 8 (tableau~\ref{tab:identite-integree}), même en tolérant les accents. La consigne anglaise corrige les majuscules d'un passeport azerbaïdjanais, mais inverse le jour et le mois sur une carte albanaise. Les deux mêmes pièces, un passeport letton et un document russe, échouent avec les deux consignes : le modèle ne renvoie pas un JSON valide.
 
 \begin{table}[H]
   \centering
@@ -427,7 +566,7 @@ Deux conditions de contrôle permettent d'étudier l'effet des entrées du LLM. 
     \hline
     Mesure & Français de référence & Anglais par type \\
     \hline
-    Identités lisibles & 6/8 & 6/8 \\
+    Identités au bon format & 6/8 & 6/8 \\
     Nom exact & 3/8 & 4/8 \\
     Prénom exact & 3/8 & 4/8 \\
     Date de naissance exacte & 6/8 & 5/8 \\
@@ -435,50 +574,65 @@ Deux conditions de contrôle permettent d'étudier l'effet des entrées du LLM. 
     Identité complète exacte & 3/8 & 3/8 \\
     \hline
   \end{tabular}
-  \caption{Extraction d'identité sur les huit paires audio--pièce du test intégré.}
+  \caption{Lecture des pièces d'identité sur les huit cas du test complet}
   \label{tab:identite-integree}
 \end{table}
 
-Le prompt anglais corrige la casse sur un passeport azerbaïdjanais et inverse le jour et le mois sur une carte albanaise. La tolérance aux diacritiques latins laisse le score d'identité complète à 3/8 pour les deux versions. Les deux erreurs de lecture concernent les mêmes pièces, un passeport letton et un document russe.
+\paragraph{Fiche médicale.} Avec les deux consignes d'identité, le LLM reçoit les mêmes textes et les mêmes âges, et produit exactement les mêmes fiches. Le tableau~\ref{tab:resultats-integres} vaut donc pour les deux.
 
 \begin{table}[H]
   \centering
   \small
   \begin{tabular}{lrrr}
     \hline
-    Mesure & \shortstack{Pipeline\\complet} & \shortstack{NLLB sur texte\\source de référence} & \shortstack{LLM sur texte\\français de référence} \\
+    Mesure & \shortstack{Pipeline\\complet} & \shortstack{NLLB sur texte\\de référence} & \shortstack{LLM sur français\\de référence} \\
     \hline
-    Fiches valides & 5/8 & 8/8 & 8/8 \\
+    Fiches produites & 5/8 & 8/8 & 8/8 \\
     Douleur exacte & 4/8 & 8/8 & 8/8 \\
     Allergies exactes & 5/8 & 7/8 & 7/8 \\
     Traitements exacts & 2/8 & 4/8 & 4/8 \\
-    Motif exact & 0/8 & 0/8 & 0/8 \\
-    F1 micro exact des symptômes & 0,00\,\% & 13,04\,\% & 21,28\,\% \\
-    Accord FRENCH & 2/8 & 3/8 & 2/8 \\
+    Motif identique à la référence & 0/8 & 0/8 & 0/8 \\
+    F1 des symptômes (libellés identiques) & 0,00\,\% & 13,04\,\% & 21,28\,\% \\
+    Niveau FRENCH exact & 2/8 & 3/8 & 2/8 \\
     Sous-triages & 3 & 4 & 4 \\
     Sur-triages & 0 & 1 & 2 \\
-    Niveaux indisponibles & 3 & 0 & 0 \\
+    Fiches non produites & 3 & 0 & 0 \\
     \hline
   \end{tabular}
-  \caption{Évaluation du pipeline complet et des deux contrôles sur les mêmes huit cas synthétiques. Les champs exacts sont rapportés sur tous les cas, y compris les fiches indisponibles.}
+  \caption{Pipeline complet et contrôles sur les mêmes huit cas. Une fiche non produite compte comme fausse pour chaque champ.}
   \label{tab:resultats-integres}
 \end{table}
 
-\paragraph{Effet du prompt d'identité sur la fiche.} Les textes transcrits et traduits ainsi que les âges fournis au modèle médical sont identiques dans les deux essais. La reprise avec le prompt anglais reproduit le même contenu médical pour les cinq fiches valides. Les mesures du tableau~\ref{tab:resultats-integres}, y compris celles des deux contrôles, sont donc les mêmes pour les deux prompts. Les trois mêmes cas restent indisponibles.
+Le pipeline produit cinq fiches sur huit. Deux cas s'arrêtent à la lecture de la pièce (section~\ref{sec:structures}), et un troisième échoue à cause d'une erreur propagée, décrite ci-dessous. Les contrôles, eux, produisent les huit fiches, car ils continuent même quand l'identité a échoué : cela explique une partie de l'écart. Parmi les cinq fiches produites, trois sous-estiment l'urgence.
 
-Trois des cinq fiches produites sous-trient le cas par rapport à la référence synthétique. Le tableau~\ref{tab:resultats-integres} combine les erreurs de contenu et les échecs de génération. Les contrôles contournent les échecs d'identité, ce qui explique une partie de l'écart de validité. Le F1 exact vaut 0\,\% pour le pipeline. Il compte comme différents des termes proches, par exemple \og gêne respiratoire \fg{} et \og difficulté à respirer \fg{}. Il coexiste avec de véritables omissions, comme la toux dans la fiche de \texttt{p32\_es}. Les variantes de motif subissent la même limite de comparaison textuelle.
+Le F1 des symptômes est nul pour le pipeline. Comme plus haut, il compte comme différents des termes proches, par exemple \og gêne respiratoire \fg{} et \og difficulté à respirer \fg{}. Mais il y a aussi de vrais oublis, comme la toux dans la fiche de \texttt{p32\_es}. Le motif n'est jamais identique mot pour mot, pour la même raison.
 
-\paragraph{Propagation d'une erreur.} Dans \texttt{p33\_es}, la référence mentionne une douleur de 7/10, qui passe à 10 au toucher. La transcription omet la répétition de \og dix \fg{}. La traduction de cette transcription contient \og 7 fois 10 \fg{} et le LLM produit 70. Pydantic rejette cette valeur hors de la plage de douleur de 0 à 10. Quand NLLB reçoit le texte source de référence, les deux valeurs sont présentes et le contrôle médical produit correctement 7. Le troisième échec de fiche s'ajoute donc aux deux erreurs JSON de lecture d'identité.
+\paragraph{Exemple de propagation d'une erreur.} Dans \texttt{p33\_es}, le patient dit que sa douleur est à 7 sur 10, et qu'elle monte à 10 quand on le touche. Whisper oublie la répétition de \og dix \fg{}. NLLB traduit alors la phrase par \og 7 fois 10 \fg{}, et le LLM inscrit une douleur de 70. Le programme refuse cette valeur, hors de l'échelle de 0 à 10, et la fiche n'est pas produite. Quand NLLB traduit le texte de référence, les deux valeurs sont présentes et le LLM retient correctement 7.
 
-\paragraph{Temps et mémoire.} Avec le prompt français sur Tesla T4, le temps total moyen est de 113,93\,s sur les huit cas, y compris les arrêts anticipés, et de 129,56\,s sur les cinq fiches produites. Les moyennes par module sont de 9,77\,s pour Whisper (8 appels), 13,50\,s pour NLLB (6), 34,47\,s pour Qwen-VL (8) et 76,14\,s pour le modèle médical (6). Le pic de mémoire allouée par PyTorch est de 7,25\,Gio, à l'étape Qwen-VL. Les temps incluent le chargement des modèles.
+\paragraph{Temps et mémoire.} Sur le GPU T4 de Colab, avec la consigne française, un cas prend en moyenne 114\,s, en comptant les cas arrêtés en cours de route. Pour les cinq cas qui vont jusqu'au bout, la moyenne est de 130\,s. Ce temps inclut le chargement de chaque modèle. La rédaction de la fiche (76\,s en moyenne) et la lecture de la pièce (34\,s) dominent, devant la traduction (14\,s) et la transcription (10\,s). Le pic de mémoire, 7,25\,Gio, est atteint pendant la lecture de la pièce.
 
+\retenir{La chaîne fonctionne de bout en bout, mais une petite erreur en amont peut faire échouer toute la fiche. Une pièce illisible bloque aussi la fiche, alors que la partie médicale aurait pu être produite.}
+
+% ===============================================================
 \section{Conclusion et perspectives}
+% ===============================================================
 
-MediVoice enchaîne deux modalités d'entrée, assemble une fiche française validée par schéma et propose une démo avec JSON et export PDF. Le test intégré produit cinq fiches validées sur huit cas synthétiques. La comparaison aux textes de référence met en évidence des pertes liées à la transcription et à la traduction, et les contrôles montrent aussi des erreurs propres au LLM médical. Les trois sous-triages parmi les cinq fiches disponibles et les erreurs d'identité confirment les limites du prototype.
+MediVoice transforme un enregistrement dans l'une de quatre langues et une photo de pièce d'identité en une fiche de triage française, vérifiée automatiquement, consultable dans une interface et exportable en PDF. Pris séparément, les modules donnent des résultats encourageants : la transcription est presque parfaite sur nos voix de synthèse, et le LLM extrait bien la douleur et les allergies. La meilleure consigne lit correctement 34 pièces d'identité sur 60.
 
-Sur les 60 pièces de validation, le prompt anglais par type associé à la conversion des dates passe de 25 à 34 identités complètes exactes par rapport au français de référence. Sur les huit cas intégrés, les deux prompts obtiennent 3/8 identités complètes et produisent le même contenu médical pour les cinq fiches valides. L'évaluation du prompt candidat sur les 200 pièces du test dédié reste à réaliser.
+Le test complet montre cependant les limites du prototype. Seules cinq fiches sur huit sont produites, et trois d'entre elles sous-estiment l'urgence. Les contrôles montrent que des erreurs viennent de la transcription et de la traduction, mais aussi du LLM lui-même. En accord exact, le niveau d'urgence proposé ne fait pas mieux que le hasard, et ses erreurs vont surtout dans le sens du sous-triage.
 
-Les prochaines étapes consistent à signaler explicitement les champs illisibles et à permettre la vérification humaine de la transcription et de la traduction. Évaluer des documents photographiés et des voix naturelles consenties, puis faire relire les références par des soignants, permettrait de mieux caractériser les limites d'usage. L'usage reste pédagogique.
+Ces conclusions reposent sur de petits échantillons : 20 audios de validation pour Whisper, 15 et 24 scénarios pour la fiche, 60 pièces pour l'identité et 8 cas pour le test intégré. Avec 8 cas, un seul changement fait varier un score de 12,5 points. Les écarts de quelques cas entre deux variantes ne sont donc pas significatifs, et seuls les écarts nets (comme le sous-triage systématique du niveau 2) sont des conclusions solides. Faute de temps, Whisper n'a pas été évalué seul sur les 40 audios de test, ni la lecture d'identité sur les 200 pièces de test.
+
+Plusieurs pistes nous paraissent prioritaires :
+\begin{itemize}
+  \item produire la fiche médicale même lorsque la pièce est illisible, en signalant clairement les champs manquants ;
+  \item afficher la transcription et la traduction pour que le soignant puisse les vérifier ;
+  \item mesurer la lecture d'identité sur les 200 pièces de test, puis sur des photos réelles de MIDV-2020 ;
+  \item évaluer le système sur des voix naturelles enregistrées avec consentement, et faire relire les fiches de référence par des soignants.
+\end{itemize}
+
+
+\paragraph{Usage de l'IA.} Un assistant d'IA (Claude) a servi à générer les textes fictifs des patients, et d'aide à l'écriture du code, du notebook et à la rédaction de ce rapport.
 
 \clearpage
 \begin{thebibliography}{99}
@@ -491,7 +645,7 @@ P. Taboulet \textit{et al.}
 \bibitem{midv2020}
 K.B. Bulatov, E.V. Emelianova, D.V. Tropin, N.S. Skoryukina, Y.S. Chernyshova, A.V. Sheshkus, S.A. Usilin, Z. Ming, J.-C. Burie, M.M. Luqman, V.V. Arlazarov.
 \newblock \og MIDV-2020: A Comprehensive Benchmark Dataset for Identity Document Analysis \fg{}.
-\newblock \textit{Computer Optics} (submitted), 2021.
+\newblock \textit{Computer Optics}, 46(2), p. 252--270, 2022. \href{https://arxiv.org/abs/2107.00396}{arXiv:2107.00396}.
 
 \bibitem{xtts}
 E. Casanova, K. Davis, E. Gölge, G. Göknar, I. Gulea, L. Hart, A. Aljafari, J. Meyer, R. Morais, S. Olayemi, J. Weber.
@@ -537,6 +691,11 @@ Qwen, A. Yang, B. Yang \textit{et al.}
 Qwen.
 \newblock \og Qwen2.5-7B-Instruct \fg{}.
 \newblock Fiche du modèle, Hugging Face. \href{https://huggingface.co/Qwen/Qwen2.5-7B-Instruct}{huggingface.co/Qwen/Qwen2.5-7B-Instruct}.
+
+\bibitem{qlora}
+T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer.
+\newblock \og QLoRA: Efficient Finetuning of Quantized LLMs \fg{}.
+\newblock \textit{NeurIPS}, 2023. \href{https://arxiv.org/abs/2305.14314}{arXiv:2305.14314}.
 
 \end{thebibliography}
 

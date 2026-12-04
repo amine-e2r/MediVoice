@@ -6,6 +6,10 @@ Prototype pédagogique qui transforme un audio et une pièce d'identité fictive
 
 ## Démo sur Colab
 
+**Livrable à rendre : [MediVoice_Colab.ipynb](MediVoice_Colab.ipynb).** Ce notebook est autonome : il clone ce dépôt, contient le cas de démonstration (`p26_es` + `svk_id/11`, en base64) et a été exécuté sur un GPU T4 de Colab (sorties enregistrées). Chaque étape est commentée et comparée à sa référence. Le test intégré des 8 cas (section 6.1) se relance après avoir placé `MediVoice_test_audios.zip` et `MediVoice_test_images.zip` à la racine de Mon Drive.
+
+L'ancienne démo, qui lit les données depuis Drive :
+
 1. Placez le dossier `MediVoice` dans `Mon Drive`. Si vous avez l'archive `MediVoice-colab.zip`, extrayez-la pour obtenir ce dossier.
 2. Ouvrez [pipeline_one_patient.ipynb](pipeline_one_patient.ipynb) dans Colab. Sélectionnez **Exécution → Modifier le type d'exécution → GPU T4**.
 3. Lancez les cellules dans l'ordre. La première monte Drive et installe les dépendances. Vérifiez la variable `RACINE` si le projet est ailleurs. Le premier lancement télécharge les poids sur Colab.
